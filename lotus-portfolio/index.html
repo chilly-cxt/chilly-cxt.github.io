@@ -13,75 +13,96 @@ const works=[
 ['议程与框定实验室','通过互动体验探索议程设置与框架理论。','https://images.unsplash.com/photo-1451187580459-43490279c0fa?auto=format&fit=crop&w=900&q=80','https://chilly-cxt.github.io/agenda-framing-playground/'],
 ['《窄门》：谁杀死了阿莉莎？','结合新闻传播视角展开的互动调查叙事。','https://images.unsplash.com/photo-1516979187457-637abb4f9353?auto=format&fit=crop&w=900&q=80','https://chilly-cxt.github.io/narrow-gate/']];
 try{
-const scene=new THREE.Scene();scene.background=new THREE.Color(0x9db6a8);scene.fog=new THREE.FogExp2(0x9db6a8,.025);
+const scene=new THREE.Scene();scene.background=new THREE.Color(0xa9c0b1);scene.fog=new THREE.FogExp2(0xa9c0b1,.03);
 const camera=new THREE.PerspectiveCamera(48,innerWidth/innerHeight,.1,100);camera.position.set(0,7,15);
 const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;document.querySelector('#scene').appendChild(renderer.domElement);
 const controls=new OrbitControls(camera,renderer.domElement);controls.enableDamping=true;controls.enablePan=false;controls.maxPolarAngle=1.48;controls.target.set(0,0,0);
-scene.add(new THREE.HemisphereLight(0xf4fff4,0x526d5b,2));const sun=new THREE.DirectionalLight(0xfff2dc,2.3);sun.position.set(-5,12,6);scene.add(sun);
+scene.add(new THREE.HemisphereLight(0xfff5f7,0x5d7a66,2.1));const sun=new THREE.DirectionalLight(0xfff0e6,2.2);sun.position.set(-5,12,6);scene.add(sun);
 const geo=new THREE.PlaneGeometry(70,70,90,90),water=new THREE.Mesh(geo,new THREE.MeshPhysicalMaterial({color:0x8daea0,roughness:.2,metalness:.08,clearcoat:1}));water.rotation.x=-Math.PI/2;water.position.y=-.16;scene.add(water);const base=geo.attributes.position.array.slice(),pos=geo.attributes.position;
 const leafMat=new THREE.MeshStandardMaterial({color:0x718f68,side:THREE.DoubleSide});
 const coords=[[-3,-2],[2,-4],[5,1],[-5,3]],flowers=[];
-// Botanical lotus: many translucent, softly curved petals, inspired by real layered pink water lilies.
-function makeSilkPetal(length,width,arch,cup,material){
- const N=40,M=22,verts=[],indices=[];
- for(let side=0;side<2;side++){
-  for(let i=0;i<=N;i++){
-   const u=i/N;
-   // Soft rounded petal. Its outer tip bends back toward the flower center,
-   // while the side edges rise to form a cupped, inward-facing bowl.
-   const profile=Math.pow(Math.sin(Math.PI*Math.pow(u,.82)),.68)*(.84+.16*u);
-   for(let j=0;j<=M;j++){
-    const v=j/M*2-1;
-    const x=v*width*profile;
-    const z=length*(u-.48*u*u);
-    const y=arch*(.18*u+Math.sin(Math.PI*u*.72)*.42)+cup*v*v*profile*.34+(side?-.022:0);
-    verts.push(x,y,z);
-   }
+// Dreamy translucent lotus, after the reference: airy layered pointed petals,
+// cream at the base melting into blush pink at the tips, pearlescent sheen, soft halo.
+function makePetal(length,width,arch,cup,droop,material){
+ const N=36,M=18,verts=[],colors=[],indices=[];
+ const cBase=new THREE.Color(0xfff8f1),cMid=new THREE.Color(0xfadbe6),
+       cTip=new THREE.Color(0xf0a6c2),cEdge=new THREE.Color(0xefa3c0),tmp=new THREE.Color();
+ for(let i=0;i<=N;i++){
+  const u=i/N;
+  const profile=Math.pow(Math.max(0,Math.sin(Math.PI*Math.pow(u,.8))),.65)*(1-u*u*.22);
+  for(let j=0;j<=M;j++){
+   const v=j/M*2-1;
+   const x=v*width*profile;
+   const z=length*(u-.22*u*u*u);
+   const y=arch*Math.sin(Math.PI*Math.pow(u,.9))*.6+cup*v*v*profile-droop*u*u*u;
+   verts.push(x,y,z);
+   if(u<.55)tmp.lerpColors(cBase,cMid,u/.55);else tmp.lerpColors(cMid,cTip,(u-.55)/.45);
+   tmp.lerp(cEdge,Math.abs(v)*.22*u);
+   colors.push(tmp.r,tmp.g,tmp.b);
   }
  }
- const stride=(N+1)*(M+1);
- for(let side=0;side<2;side++)for(let i=0;i<N;i++)for(let j=0;j<M;j++){
-  const q=side*stride+i*(M+1)+j,r=q+M+1;
-  if(side)indices.push(q,q+1,r,q+1,r+1,r);else indices.push(q,r,q+1,q+1,r,r+1);
+ for(let i=0;i<N;i++)for(let j=0;j<M;j++){
+  const q=i*(M+1)+j,r=q+M+1;
+  indices.push(q,r,q+1,q+1,r,r+1);
  }
- const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(verts,3));geo.setIndex(indices);geo.computeVertexNormals();
- const petal=new THREE.Mesh(geo,material);petal.castShadow=true;petal.receiveShadow=true;return petal;
+ const g2=new THREE.BufferGeometry();
+ g2.setAttribute('position',new THREE.Float32BufferAttribute(verts,3));
+ g2.setAttribute('color',new THREE.Float32BufferAttribute(colors,3));
+ g2.setIndex(indices);g2.computeVertexNormals();
+ const petal=new THREE.Mesh(g2,material);petal.renderOrder=3;return petal;
 }
-const petalM=[
- new THREE.MeshPhysicalMaterial({color:0xf5cbd8,roughness:.28,metalness:0,transparent:true,opacity:.88,side:THREE.DoubleSide,clearcoat:.7,clearcoatRoughness:.25}),
- new THREE.MeshPhysicalMaterial({color:0xffe8ed,roughness:.24,transparent:true,opacity:.91,side:THREE.DoubleSide,clearcoat:.8}),
- new THREE.MeshPhysicalMaterial({color:0xeeb4c7,roughness:.3,transparent:true,opacity:.82,side:THREE.DoubleSide,clearcoat:.65}),
- new THREE.MeshPhysicalMaterial({color:0xfff2ed,roughness:.27,transparent:true,opacity:.9,side:THREE.DoubleSide,clearcoat:.7})
-];
+const petalM=[.74,.82,.68].map(op=>new THREE.MeshPhysicalMaterial({
+ vertexColors:true,transparent:true,opacity:op,depthWrite:false,side:THREE.DoubleSide,
+ roughness:.22,metalness:0,clearcoat:.6,clearcoatRoughness:.3,
+ iridescence:.55,iridescenceIOR:1.3,sheen:1,sheenColor:new THREE.Color(0xffd9e8),
+ emissive:new THREE.Color(0xf7c9d8),emissiveIntensity:.07
+}));
+// Soft radial halo behind each flower, like the glow in the reference images.
+const glowCanvas=document.createElement('canvas');glowCanvas.width=glowCanvas.height=128;
+const gctx=glowCanvas.getContext('2d');
+const grad=gctx.createRadialGradient(64,64,0,64,64,64);
+grad.addColorStop(0,'rgba(255,240,246,.9)');grad.addColorStop(.45,'rgba(250,214,228,.38)');grad.addColorStop(1,'rgba(250,214,228,0)');
+gctx.fillStyle=grad;gctx.fillRect(0,0,128,128);
+const glowTex=new THREE.CanvasTexture(glowCanvas);
 coords.forEach((v,i)=>{
- const g=new THREE.Group();g.position.set(v[0],0,v[1]);g.scale.setScalar(.78);scene.add(g);
- const pad=new THREE.Mesh(new THREE.CircleGeometry(1.22,64),new THREE.MeshStandardMaterial({color:0x78936e,roughness:.68,side:THREE.DoubleSide}));pad.rotation.x=-Math.PI/2;pad.scale.y=.82;pad.position.y=.015;g.add(pad);
- // Four staggered whorls curl inward: tips turn back toward the heart and petal edges cup upward.
+ const g=new THREE.Group();g.position.set(v[0],0,v[1]);g.scale.setScalar(.82);scene.add(g);
+ const pad=new THREE.Mesh(new THREE.CircleGeometry(1.38,64),new THREE.MeshStandardMaterial({color:0x7d9a76,roughness:.7,side:THREE.DoubleSide}));pad.rotation.x=-Math.PI/2;pad.scale.y=.82;pad.position.y=.015;g.add(pad);
+ const glow=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex,transparent:true,opacity:.55,depthWrite:false,blending:THREE.AdditiveBlending}));
+ glow.scale.setScalar(3.4);glow.position.y=.6;glow.renderOrder=1;g.add(glow);
+ // Four airy whorls: outer petals open wide and droop, inner ones rise and gently close.
  const rings=[
-  {n:15,len:1.12,w:.32,y:.20,r:.16,arch:.28,cup:.24,tilt:-.22},
-  {n:13,len:.96,w:.30,y:.32,r:.12,arch:.34,cup:.25,tilt:-.38},
-  {n:11,len:.78,w:.27,y:.46,r:.08,arch:.40,cup:.26,tilt:-.55},
-  {n:8,len:.60,w:.235,y:.58,r:.04,arch:.44,cup:.27,tilt:-.72}
+  {n:9,len:1.38,w:.36,y:.16,r:.14,arch:.30,cup:.10,droop:.30,tilt:-.04},
+  {n:8,len:1.14,w:.33,y:.28,r:.10,arch:.36,cup:.12,droop:.16,tilt:-.30},
+  {n:7,len:.90,w:.29,y:.42,r:.06,arch:.40,cup:.14,droop:.06,tilt:-.56},
+  {n:5,len:.64,w:.24,y:.54,r:.03,arch:.42,cup:.15,droop:.02,tilt:-.82}
  ];
  rings.forEach((L,li)=>{for(let j=0;j<L.n;j++){
-  const angle=j/L.n*Math.PI*2+li*.20+(i%2)*.08;
-  const petal=makeSilkPetal(L.len,L.w,L.arch,L.cup,petalM[(j+li+i)%4]);
+  const seed=Math.abs(Math.sin(i*12.9898+j*78.233+li*37.719)*43758.5453)%1;
+  const angle=j/L.n*Math.PI*2+li*.38+(i%2)*.12+(seed-.5)*.09;
+  const petal=makePetal(L.len,L.w,L.arch,L.cup,L.droop,petalM[(j+li+i)%3]);
   petal.position.set(Math.sin(angle)*L.r,L.y,Math.cos(angle)*L.r);
-  petal.rotation.order='YXZ';petal.rotation.y=angle;petal.rotation.x=L.tilt;
+  petal.rotation.order='YXZ';petal.rotation.y=angle;petal.rotation.x=L.tilt+(seed-.5)*.07;
+  petal.scale.setScalar(.93+seed*.15);
   g.add(petal);
  }});
- // A small lotus receptacle with a fine, delicate crown of stamens.
- const heart=new THREE.Mesh(new THREE.SphereGeometry(.13,28,20),new THREE.MeshPhysicalMaterial({color:0xe9c978,roughness:.42,clearcoat:.5}));
- heart.position.y=.79;heart.scale.set(1,.62,1);g.add(heart);
- for(let k=0;k<24;k++){
-  const angle=k*Math.PI*2/24;
-  const filament=new THREE.Mesh(new THREE.CylinderGeometry(.006,.009,.13,8),new THREE.MeshStandardMaterial({color:0xe8c77d}));
-  filament.position.set(Math.sin(angle)*.12,.84,Math.cos(angle)*.12);g.add(filament);
-  const anther=new THREE.Mesh(new THREE.SphereGeometry(.014,10,8),new THREE.MeshStandardMaterial({color:0xffefc8}));
-  anther.position.set(Math.sin(angle)*.12,.91,Math.cos(angle)*.12);g.add(anther);
+ // Pale golden heart with fine stamens.
+ const heart=new THREE.Mesh(new THREE.SphereGeometry(.12,28,20),new THREE.MeshPhysicalMaterial({color:0xe9d18c,roughness:.45,clearcoat:.4,emissive:new THREE.Color(0xf3df9e),emissiveIntensity:.18}));
+ heart.position.y=.74;heart.scale.set(1,.62,1);g.add(heart);
+ for(let k=0;k<18;k++){
+  const angle=k*Math.PI*2/18;
+  const filament=new THREE.Mesh(new THREE.CylinderGeometry(.005,.008,.12,8),new THREE.MeshStandardMaterial({color:0xeed9a0}));
+  filament.position.set(Math.sin(angle)*.11,.8,Math.cos(angle)*.11);g.add(filament);
+  const anther=new THREE.Mesh(new THREE.SphereGeometry(.013,10,8),new THREE.MeshStandardMaterial({color:0xfff3cf}));
+  anther.position.set(Math.sin(angle)*.11,.87,Math.cos(angle)*.11);g.add(anther);
  }
  g.userData.index=i;flowers.push(g);
 });
+// A few drifting sparkles for the misty, dreamy air.
+const sparkGeo=new THREE.BufferGeometry(),sparkPos=[];
+for(let i=0;i<140;i++)sparkPos.push((Math.random()-.5)*26,.4+Math.random()*4.5,(Math.random()-.5)*26);
+sparkGeo.setAttribute('position',new THREE.Float32BufferAttribute(sparkPos,3));
+const sparkles=new THREE.Points(sparkGeo,new THREE.PointsMaterial({color:0xffeef5,size:.05,transparent:true,opacity:.55,depthWrite:false}));
+scene.add(sparkles);
 for(let i=0;i<30;i++){const p=new THREE.Mesh(new THREE.CircleGeometry(.3+Math.random()*.5,24),leafMat);p.rotation.x=-Math.PI/2;p.position.set((Math.random()-.5)*28,-.1,(Math.random()-.5)*28);p.scale.y=.8;scene.add(p)}
 const treeMat=new THREE.MeshStandardMaterial({color:0x66825e});for(const [x,z] of [[-11,-2],[11,-1],[-14,7],[14,8]]){const t=new THREE.Mesh(new THREE.CylinderGeometry(.1,.2,4,8),new THREE.MeshStandardMaterial({color:0x526a52}));t.position.set(x,2,z);scene.add(t);for(let j=0;j<7;j++){const a=j*Math.PI*2/7,l=new THREE.Mesh(new THREE.ConeGeometry(.55,3,5),treeMat);l.position.set(x+Math.cos(a),3,z+Math.sin(a));scene.add(l)}}
 const boat=new THREE.Group(),hull=new THREE.Mesh(new THREE.CapsuleGeometry(.48,1.8,6,16),new THREE.MeshStandardMaterial({color:0x98735e}));hull.rotation.z=Math.PI/2;hull.scale.set(.55,.35,1);hull.position.y=.12;boat.add(hull);scene.add(boat);boat.position.set(0,0,8);boat.visible=false;
@@ -91,7 +112,7 @@ document.querySelector('#start').onclick=()=>{started=true;boat.visible=true;doc
 document.querySelector('#next').onclick=()=>{step=(step+1)%4;const v=coords[step];boat.position.set(v[0]*.45,.05,v[1]+1.5);camera.position.set(v[0]*.45,5,v[1]+8);controls.target.set(v[0],0,v[1])};
 document.querySelector('#close').onclick=()=>document.querySelector('#panel').classList.remove('open');
 renderer.domElement.addEventListener('pointerdown',e=>{if(!started)return;mouse.set(e.clientX/innerWidth*2-1,-e.clientY/innerHeight*2+1);ray.setFromCamera(mouse,camera);const hit=ray.intersectObjects(flowers,true)[0];if(hit){let o=hit.object;while(o.parent&&o.userData.index===undefined&&o.parent!==scene)o=o.parent;if(o.userData.index!==undefined)show(o.userData.index)}});
-const clock=new THREE.Clock();function animate(){requestAnimationFrame(animate);const t=clock.getElapsedTime();for(let i=0;i<pos.count;i++){const x=base[i*3],z=base[i*3+2];pos.array[i*3+1]=base[i*3+1]+Math.sin(Math.hypot(x,z)*2.8-t*1.5)*.035+Math.sin(x*1.2+z-t)*.012}pos.needsUpdate=true;geo.computeVertexNormals();flowers.forEach((g,i)=>{g.position.y=.035+Math.sin(t*.8+i)*.035;g.rotation.z=Math.sin(t*.3+i)*.02});boat.position.y=.05+Math.sin(t*1.5)*.035;controls.update();renderer.render(scene,camera)}animate();
+const clock=new THREE.Clock();function animate(){requestAnimationFrame(animate);const t=clock.getElapsedTime();for(let i=0;i<pos.count;i++){const x=base[i*3],z=base[i*3+2];pos.array[i*3+1]=base[i*3+1]+Math.sin(Math.hypot(x,z)*2.8-t*1.5)*.035+Math.sin(x*1.2+z-t)*.012}pos.needsUpdate=true;geo.computeVertexNormals();flowers.forEach((g,i)=>{g.position.y=.035+Math.sin(t*.8+i)*.035;g.rotation.z=Math.sin(t*.3+i)*.02});boat.position.y=.05+Math.sin(t*1.5)*.035;sparkles.rotation.y=t*.012;sparkles.position.y=Math.sin(t*.4)*.15;controls.update();renderer.render(scene,camera)}animate();
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
 }catch(e){console.error(e);document.querySelector('#error').style.display='block'}
 </script></body></html>
