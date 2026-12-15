@@ -25,8 +25,8 @@ const coords=[[-3,-2],[2,-4],[5,1],[-5,3]],flowers=[];
 // cream at the base melting into blush pink at the tips, pearlescent sheen, soft halo.
 function makePetal(length,width,arch,cup,droop,material){
  const N=36,M=18,verts=[],colors=[],indices=[];
- const cBase=new THREE.Color(0xfff8f1),cMid=new THREE.Color(0xfadbe6),
-       cTip=new THREE.Color(0xf0a6c2),cEdge=new THREE.Color(0xefa3c0),tmp=new THREE.Color();
+ const cBase=new THREE.Color(0xfff8f1),cMid=new THREE.Color(0xf6c9da),
+       cTip=new THREE.Color(0xec93b8),cEdge=new THREE.Color(0xefa3c0),tmp=new THREE.Color();
  for(let i=0;i<=N;i++){
   const u=i/N;
   const profile=Math.pow(Math.max(0,Math.sin(Math.PI*Math.pow(u,.8))),.65)*(1-u*u*.22);
@@ -51,7 +51,7 @@ function makePetal(length,width,arch,cup,droop,material){
  g2.setIndex(indices);g2.computeVertexNormals();
  const petal=new THREE.Mesh(g2,material);petal.renderOrder=3;return petal;
 }
-const petalM=[.74,.82,.68].map(op=>new THREE.MeshPhysicalMaterial({
+const petalM=[.8,.86,.74].map(op=>new THREE.MeshPhysicalMaterial({
  vertexColors:true,transparent:true,opacity:op,depthWrite:false,side:THREE.DoubleSide,
  roughness:.22,metalness:0,clearcoat:.6,clearcoatRoughness:.3,
  iridescence:.55,iridescenceIOR:1.3,sheen:1,sheenColor:new THREE.Color(0xffd9e8),
@@ -67,14 +67,14 @@ const glowTex=new THREE.CanvasTexture(glowCanvas);
 coords.forEach((v,i)=>{
  const g=new THREE.Group();g.position.set(v[0],0,v[1]);g.scale.setScalar(.82);scene.add(g);
  const pad=new THREE.Mesh(new THREE.CircleGeometry(1.38,64),new THREE.MeshStandardMaterial({color:0x7d9a76,roughness:.7,side:THREE.DoubleSide}));pad.rotation.x=-Math.PI/2;pad.scale.y=.82;pad.position.y=.015;g.add(pad);
- const glow=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex,transparent:true,opacity:.55,depthWrite:false,blending:THREE.AdditiveBlending}));
- glow.scale.setScalar(3.4);glow.position.y=.6;glow.renderOrder=1;g.add(glow);
+ const glow=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex,transparent:true,opacity:.4,depthWrite:false,blending:THREE.AdditiveBlending}));
+ glow.scale.setScalar(3);glow.position.y=.6;glow.renderOrder=1;g.add(glow);
  // Four airy whorls: outer petals open wide and droop, inner ones rise and gently close.
  const rings=[
-  {n:9,len:1.38,w:.36,y:.16,r:.14,arch:.30,cup:.10,droop:.30,tilt:-.04},
-  {n:8,len:1.14,w:.33,y:.28,r:.10,arch:.36,cup:.12,droop:.16,tilt:-.30},
-  {n:7,len:.90,w:.29,y:.42,r:.06,arch:.40,cup:.14,droop:.06,tilt:-.56},
-  {n:5,len:.64,w:.24,y:.54,r:.03,arch:.42,cup:.15,droop:.02,tilt:-.82}
+  {n:9,len:1.34,w:.36,y:.18,r:.14,arch:.38,cup:.12,droop:.12,tilt:-.30},
+  {n:8,len:1.12,w:.33,y:.32,r:.10,arch:.42,cup:.14,droop:.08,tilt:-.50},
+  {n:7,len:.90,w:.29,y:.46,r:.06,arch:.44,cup:.15,droop:.04,tilt:-.70},
+  {n:5,len:.64,w:.24,y:.58,r:.03,arch:.44,cup:.16,droop:.01,tilt:-.92}
  ];
  rings.forEach((L,li)=>{for(let j=0;j<L.n;j++){
   const seed=Math.abs(Math.sin(i*12.9898+j*78.233+li*37.719)*43758.5453)%1;
