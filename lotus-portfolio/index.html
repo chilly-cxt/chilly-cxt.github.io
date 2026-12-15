@@ -21,28 +21,50 @@ scene.add(new THREE.HemisphereLight(0xf4fff4,0x526d5b,2));const sun=new THREE.Di
 const geo=new THREE.PlaneGeometry(70,70,90,90),water=new THREE.Mesh(geo,new THREE.MeshPhysicalMaterial({color:0x8daea0,roughness:.2,metalness:.08,clearcoat:1}));water.rotation.x=-Math.PI/2;water.position.y=-.16;scene.add(water);const base=geo.attributes.position.array.slice(),pos=geo.attributes.position;
 const leafMat=new THREE.MeshStandardMaterial({color:0x718f68,side:THREE.DoubleSide}),petalM=[0xf5dce0,0xffeef0,0xeab8c7,0xf7e8e1].map(c=>new THREE.MeshPhysicalMaterial({color:c,roughness:.25,transparent:true,opacity:.95,side:THREE.DoubleSide}));
 const coords=[[-3,-2],[2,-4],[5,1],[-5,3]],flowers=[];
-// Sculpted lotus petals: curved, cupped surfaces with layered heights and subtle thickness.
+// A fuller, more botanical lotus: broad cupped petals, rounded tips and visible layered depth.
 function makePetal(length,width,lift,cup,material){
- const verts=[],indices=[],N=22,M=12;
- for(let side=0;side<2;side++)for(let a=0;a<=N;a++){const u=a/N,edge=Math.pow(Math.sin(Math.PI*u),.72),w=width*edge;
-  for(let b=0;b<=M;b++){const v=b/M*2-1,x=v*w,y=lift*Math.sin(u*Math.PI*.72)+cup*(1-v*v)*edge+(side?-.025:0),z=u*length;
+ const verts=[],indices=[],N=28,M=16;
+ for(let side=0;side<2;side++)for(let a=0;a<=N;a++){
+  const u=a/N;
+  // narrow attachment, broad shoulder, softly rounded tip
+  const profile=Math.pow(Math.sin(Math.PI*Math.pow(u,.82)),.48)*(.78+.22*u);
+  const w=width*profile;
+  for(let b=0;b<=M;b++){
+   const v=b/M*2-1;
+   const x=v*w;
+   const y=lift*Math.sin(u*Math.PI*.78)+cup*(1-v*v)*profile+(side?-.035:0);
+   const z=u*length;
    verts.push(x,y,z);
-  }}
+  }
+ }
  const layer=(N+1)*(M+1);
- for(let side=0;side<2;side++)for(let a=0;a<N;a++)for(let b=0;b<M;b++){const q=side*layer+a*(M+1)+b,r=q+M+1;if(!side)indices.push(q,r,q+1,q+1,r,r+1);else indices.push(q,q+1,r,q+1,r+1,r)}
- const geom=new THREE.BufferGeometry();geom.setAttribute('position',new THREE.Float32BufferAttribute(verts,3));geom.setIndex(indices);geom.computeVertexNormals();
+ for(let side=0;side<2;side++)for(let a=0;a<N;a++)for(let b=0;b<M;b++){
+  const q=side*layer+a*(M+1)+b,r=q+M+1;
+  if(!side)indices.push(q,r,q+1,q+1,r,r+1);else indices.push(q,q+1,r,q+1,r+1,r);
+ }
+ const geom=new THREE.BufferGeometry();
+ geom.setAttribute('position',new THREE.Float32BufferAttribute(verts,3));geom.setIndex(indices);geom.computeVertexNormals();
  const mesh=new THREE.Mesh(geom,material);mesh.castShadow=true;mesh.receiveShadow=true;return mesh;
 }
-coords.forEach((v,i)=>{const g=new THREE.Group();g.position.set(v[0],0,v[1]);scene.add(g);
- const pad=new THREE.Mesh(new THREE.CircleGeometry(1.02,56),new THREE.MeshPhysicalMaterial({color:0x718f68,roughness:.48,side:THREE.DoubleSide}));pad.rotation.x=-Math.PI/2;pad.scale.y=.78;pad.position.y=.015;g.add(pad);
- // Outer petals spread low; middle petals rise; inner petals form a delicate upright cup.
- for(let layer=0;layer<3;layer++){const count=layer===0?10:layer===1?9:7;for(let j=0;j<count;j++){
-  const a=(j/count)*Math.PI*2+layer*.22,petal=makePetal(layer===0?1.48:layer===1?1.16:.82,layer===0?.39:layer===1?.34:.27,layer===0?.24:layer===1?.48:.68,layer===0?.13:.19,petalM[(i+j+layer)%4]);
-  petal.position.set(Math.cos(a)*(layer===0?.1:.035),.12+layer*.035,Math.sin(a)*(layer===0?.1:.035));petal.rotation.y=a;petal.rotation.x=layer===0?-.18:layer===1?-.02:.12;g.add(petal);
- }}
- const receptacle=new THREE.Mesh(new THREE.SphereGeometry(.19,24,18),new THREE.MeshPhysicalMaterial({color:0xe7c77d,roughness:.38,metalness:.08}));receptacle.position.y=.48;receptacle.scale.set(1,.62,1);g.add(receptacle);
- for(let k=0;k<18;k++){const a=k*Math.PI*2/18,stamen=new THREE.Mesh(new THREE.CylinderGeometry(.012,.018,.19,7),new THREE.MeshStandardMaterial({color:0xe8c77d}));stamen.position.set(Math.cos(a)*.17,.53,Math.sin(a)*.17);stamen.rotation.z=-Math.cos(a)*.35;stamen.rotation.x=Math.sin(a)*.35;g.add(stamen);const tip=new THREE.Mesh(new THREE.SphereGeometry(.027,8,8),new THREE.MeshStandardMaterial({color:0xf8e5aa}));tip.position.set(Math.cos(a)*.17,.63,Math.sin(a)*.17);g.add(tip)}
- g.userData.index=i;flowers.push(g)});
+coords.forEach((v,i)=>{
+ const g=new THREE.Group();g.position.set(v[0],0,v[1]);g.scale.setScalar(1.38);scene.add(g);
+ const pad=new THREE.Mesh(new THREE.CircleGeometry(1.22,64),new THREE.MeshPhysicalMaterial({color:0x718f68,roughness:.55,side:THREE.DoubleSide}));pad.rotation.x=-Math.PI/2;pad.scale.y=.8;pad.position.y=.015;g.add(pad);
+ // Broad outer ring, overlapping middle ring and upright inner petals.
+ const layers=[{n:13,len:1.75,w:.48,lift:.23,cup:.20,y:.16,tilt:-.16},{n:11,len:1.42,w:.43,lift:.48,cup:.24,y:.22,tilt:-.02},{n:8,len:1.02,w:.35,lift:.73,cup:.22,y:.28,tilt:.12}];
+ layers.forEach((L,li)=>{for(let j=0;j<L.n;j++){
+  const a=j/L.n*Math.PI*2+li*.19;
+  const petal=makePetal(L.len,L.w,L.lift,L.cup,petalM[(i+j+li)%4]);
+  petal.position.set(Math.cos(a)*.09,L.y,Math.sin(a)*.09);
+  petal.rotation.y=a;petal.rotation.x=L.tilt;g.add(petal);
+ }});
+ const receptacle=new THREE.Mesh(new THREE.SphereGeometry(.22,28,20),new THREE.MeshPhysicalMaterial({color:0xe7c77d,roughness:.38,metalness:.06}));receptacle.position.y=.58;receptacle.scale.set(1,.62,1);g.add(receptacle);
+ for(let k=0;k<24;k++){
+  const a=k*Math.PI*2/24,stamen=new THREE.Mesh(new THREE.CylinderGeometry(.012,.019,.22,8),new THREE.MeshStandardMaterial({color:0xe8c77d}));
+  stamen.position.set(Math.cos(a)*.2,.64,Math.sin(a)*.2);stamen.rotation.z=-Math.cos(a)*.32;stamen.rotation.x=Math.sin(a)*.32;g.add(stamen);
+  const tip=new THREE.Mesh(new THREE.SphereGeometry(.03,9,9),new THREE.MeshStandardMaterial({color:0xffedb5}));tip.position.set(Math.cos(a)*.2,.75,Math.sin(a)*.2);g.add(tip);
+ }
+ g.userData.index=i;flowers.push(g);
+});
 for(let i=0;i<30;i++){const p=new THREE.Mesh(new THREE.CircleGeometry(.3+Math.random()*.5,24),leafMat);p.rotation.x=-Math.PI/2;p.position.set((Math.random()-.5)*28,-.1,(Math.random()-.5)*28);p.scale.y=.8;scene.add(p)}
 const treeMat=new THREE.MeshStandardMaterial({color:0x66825e});for(const [x,z] of [[-11,-2],[11,-1],[-14,7],[14,8]]){const t=new THREE.Mesh(new THREE.CylinderGeometry(.1,.2,4,8),new THREE.MeshStandardMaterial({color:0x526a52}));t.position.set(x,2,z);scene.add(t);for(let j=0;j<7;j++){const a=j*Math.PI*2/7,l=new THREE.Mesh(new THREE.ConeGeometry(.55,3,5),treeMat);l.position.set(x+Math.cos(a),3,z+Math.sin(a));scene.add(l)}}
 const boat=new THREE.Group(),hull=new THREE.Mesh(new THREE.CapsuleGeometry(.48,1.8,6,16),new THREE.MeshStandardMaterial({color:0x98735e}));hull.rotation.z=Math.PI/2;hull.scale.set(.55,.35,1);hull.position.y=.12;boat.add(hull);scene.add(boat);boat.position.set(0,0,8);boat.visible=false;
