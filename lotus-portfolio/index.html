@@ -21,51 +21,41 @@ scene.add(new THREE.HemisphereLight(0xf4fff4,0x526d5b,2));const sun=new THREE.Di
 const geo=new THREE.PlaneGeometry(70,70,90,90),water=new THREE.Mesh(geo,new THREE.MeshPhysicalMaterial({color:0x8daea0,roughness:.2,metalness:.08,clearcoat:1}));water.rotation.x=-Math.PI/2;water.position.y=-.16;scene.add(water);const base=geo.attributes.position.array.slice(),pos=geo.attributes.position;
 const leafMat=new THREE.MeshStandardMaterial({color:0x718f68,side:THREE.DoubleSide}),petalM=[0xf5dce0,0xffeef0,0xeab8c7,0xf7e8e1].map(c=>new THREE.MeshPhysicalMaterial({color:c,roughness:.25,transparent:true,opacity:.95,side:THREE.DoubleSide}));
 const coords=[[-3,-2],[2,-4],[5,1],[-5,3]],flowers=[];
-// Clearly separated 3D lotus: four raised rings of individual cupped petals.
-function makePetal(length,width,lift,cup,material){
- const verts=[],indices=[],N=28,M=16;
- for(let side=0;side<2;side++)for(let a=0;a<=N;a++){
-  const u=a/N;
-  const profile=Math.pow(Math.sin(Math.PI*Math.pow(u,.76)),.55)*(.88+.12*u);
-  const w=width*profile;
-  for(let b=0;b<=M;b++){
-   const v=b/M*2-1;
-   const x=v*w;
-   const y=lift*Math.pow(u,1.35)+cup*(1-v*v)*profile+(side?-.055:0);
-   const z=u*length;
-   verts.push(x,y,z);
-  }
- }
- const layer=(N+1)*(M+1);
- for(let side=0;side<2;side++)for(let a=0;a<N;a++)for(let b=0;b<M;b++){
-  const q=side*layer+a*(M+1)+b,r=q+M+1;
-  if(!side)indices.push(q,r,q+1,q+1,r,r+1);else indices.push(q,q+1,r,q+1,r+1,r);
- }
- const geom=new THREE.BufferGeometry();geom.setAttribute('position',new THREE.Float32BufferAttribute(verts,3));geom.setIndex(indices);geom.computeVertexNormals();
- const mesh=new THREE.Mesh(geom,material);mesh.castShadow=true;mesh.receiveShadow=true;return mesh;
-}
+// Volumetric lotus built from individually modeled, thick oval petals.
+// Each petal is a 3D ellipsoid, not a flat polygon; four rings rise visibly toward the center.
 coords.forEach((v,i)=>{
- const g=new THREE.Group();g.position.set(v[0],0,v[1]);g.scale.setScalar(1.15);scene.add(g);
- const pad=new THREE.Mesh(new THREE.CircleGeometry(1.28,64),new THREE.MeshPhysicalMaterial({color:0x718f68,roughness:.55,side:THREE.DoubleSide}));pad.rotation.x=-Math.PI/2;pad.scale.y=.8;pad.position.y=.015;g.add(pad);
- // Each ring sits visibly above the previous one; petals tilt upward toward the center.
- const layers=[
-  {n:15,len:1.68,w:.39,lift:.48,cup:.18,y:.16,tilt:-.22},
-  {n:13,len:1.43,w:.37,lift:.78,cup:.22,y:.31,tilt:-.32},
-  {n:11,len:1.16,w:.33,lift:1.08,cup:.25,y:.49,tilt:-.40},
-  {n:8,len:.86,w:.28,lift:1.30,cup:.27,y:.67,tilt:-.48}
+ const g=new THREE.Group();g.position.set(v[0],0,v[1]);g.scale.setScalar(1.22);scene.add(g);
+ const padMat=new THREE.MeshPhysicalMaterial({color:0x718f68,roughness:.58,side:THREE.DoubleSide});
+ const pad=new THREE.Mesh(new THREE.CircleGeometry(1.25,64),padMat);pad.rotation.x=-Math.PI/2;pad.scale.y=.8;pad.position.y=.018;g.add(pad);
+ const ringDefs=[
+  {n:13,r:.58,y:.27,len:.92,w:.34,h:.145,tilt:-.18},
+  {n:12,r:.48,y:.48,len:.83,w:.32,h:.16,tilt:-.48},
+  {n:10,r:.36,y:.73,len:.70,w:.285,h:.17,tilt:-.78},
+  {n:8,r:.23,y:.96,len:.54,w:.245,h:.18,tilt:-1.02}
  ];
- layers.forEach((L,li)=>{for(let j=0;j<L.n;j++){
-  const a=(j+.5*(li%2))/L.n*Math.PI*2+li*.17;
-  const material=petalM[(i+j+li*2)%4];
-  const petal=makePetal(L.len,L.w,L.lift,L.cup,material);
-  petal.position.set(Math.cos(a)*.06,L.y,Math.sin(a)*.06);
-  petal.rotation.y=a;petal.rotation.x=L.tilt;g.add(petal);
+ ringDefs.forEach((L,li)=>{for(let j=0;j<L.n;j++){
+  const a=(j/L.n)*Math.PI*2+li*.19;
+  const mat=petalM[(i+j+li)%4];
+  const petal=new THREE.Mesh(new THREE.SphereGeometry(1,28,20),mat);
+  // The long axis points radially outward; the negative X tilt raises its outer tip.
+  petal.scale.set(L.w,L.h,L.len*.62);
+  petal.position.set(Math.sin(a)*L.r,L.y,Math.cos(a)*L.r);
+  petal.rotation.order='YXZ';petal.rotation.y=a;petal.rotation.x=L.tilt;
+  petal.castShadow=true;petal.receiveShadow=true;g.add(petal);
+  // Fine central ridge catches light and makes each petal read as a sculpted form.
+  const ridge=new THREE.Mesh(new THREE.SphereGeometry(1,12,8),new THREE.MeshStandardMaterial({color:0xfff4ed,transparent:true,opacity:.22,roughness:.4}));
+  ridge.scale.set(L.w*.12,L.h*.18,L.len*.42);
+  ridge.position.set(Math.sin(a)*L.r,L.y+L.h*.88,Math.cos(a)*L.r);
+  ridge.rotation.order='YXZ';ridge.rotation.y=a;ridge.rotation.x=L.tilt;g.add(ridge);
  }});
- const receptacle=new THREE.Mesh(new THREE.SphereGeometry(.17,28,20),new THREE.MeshPhysicalMaterial({color:0xe7c77d,roughness:.38,metalness:.06}));receptacle.position.y=1.02;receptacle.scale.set(1,.62,1);g.add(receptacle);
- for(let k=0;k<24;k++){
-  const a=k*Math.PI*2/24,stamen=new THREE.Mesh(new THREE.CylinderGeometry(.009,.014,.2,8),new THREE.MeshStandardMaterial({color:0xe8c77d}));
-  stamen.position.set(Math.cos(a)*.14,1.09,Math.sin(a)*.14);stamen.rotation.z=-Math.cos(a)*.3;stamen.rotation.x=Math.sin(a)*.3;g.add(stamen);
-  const tip=new THREE.Mesh(new THREE.SphereGeometry(.022,9,9),new THREE.MeshStandardMaterial({color:0xffedb5}));tip.position.set(Math.cos(a)*.14,1.20,Math.sin(a)*.14);g.add(tip);
+ // Raised seed pod and a crown of visible stamens sit well above the inner petals.
+ const pod=new THREE.Mesh(new THREE.SphereGeometry(.19,28,20),new THREE.MeshPhysicalMaterial({color:0xe4c16f,roughness:.4}));
+ pod.position.y=1.18;pod.scale.set(1,.72,1);g.add(pod);
+ for(let k=0;k<26;k++){
+  const a=k*Math.PI*2/26,st=new THREE.Mesh(new THREE.CylinderGeometry(.012,.018,.22,8),new THREE.MeshStandardMaterial({color:0xe8c77d}));
+  st.position.set(Math.sin(a)*.17,1.27,Math.cos(a)*.17);st.rotation.z=Math.sin(a)*.25;st.rotation.x=Math.cos(a)*.25;g.add(st);
+  const tip=new THREE.Mesh(new THREE.SphereGeometry(.025,10,8),new THREE.MeshStandardMaterial({color:0xffedb5}));
+  tip.position.set(Math.sin(a)*.17,1.39,Math.cos(a)*.17);g.add(tip);
  }
  g.userData.index=i;flowers.push(g);
 });
