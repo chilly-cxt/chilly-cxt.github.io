@@ -21,60 +21,63 @@ scene.add(new THREE.HemisphereLight(0xf4fff4,0x526d5b,2));const sun=new THREE.Di
 const geo=new THREE.PlaneGeometry(70,70,90,90),water=new THREE.Mesh(geo,new THREE.MeshPhysicalMaterial({color:0x8daea0,roughness:.2,metalness:.08,clearcoat:1}));water.rotation.x=-Math.PI/2;water.position.y=-.16;scene.add(water);const base=geo.attributes.position.array.slice(),pos=geo.attributes.position;
 const leafMat=new THREE.MeshStandardMaterial({color:0x718f68,side:THREE.DoubleSide}),petalM=[0xf5dce0,0xffeef0,0xeab8c7,0xf7e8e1].map(c=>new THREE.MeshPhysicalMaterial({color:c,roughness:.25,transparent:true,opacity:.95,side:THREE.DoubleSide}));
 const coords=[[-3,-2],[2,-4],[5,1],[-5,3]],flowers=[];
-// Natural lotus bloom: sculpted concave petals with rounded tips, thin edges and clear layered overlap.
-function createLotusPetal(length,width,rise,cup,material){
- const verts=[],faces=[],N=32,M=16,thickness=.045;
- for(let layer=0;layer<2;layer++){
+// Botanical lotus: many translucent, softly curved petals, inspired by real layered pink water lilies.
+function makeSilkPetal(length,width,arch,cup,material){
+ const N=36,M=20,verts=[],indices=[];
+ for(let side=0;side<2;side++){
   for(let i=0;i<=N;i++){
    const u=i/N;
-   // A soft teardrop profile: narrow stem, broad shoulder, gently rounded tip.
-   const profile=Math.pow(Math.sin(Math.PI*u),.42)*(.72+.28*u);
+   // Narrow base, full rounded shoulders, and a softly rounded tip.
+   const profile=Math.pow(Math.sin(Math.PI*Math.pow(u,.88)),.72)*(.82+.18*u);
    for(let j=0;j<=M;j++){
     const v=j/M*2-1;
     const x=v*width*profile;
     const z=u*length;
-    const y=rise*Math.sin(u*Math.PI*.72)+cup*v*v*profile+(layer?-thickness:0);
+    const y=arch*Math.sin(Math.PI*u*.86)+cup*v*v*profile*.22+(side?-0.025:0);
     verts.push(x,y,z);
    }
   }
  }
  const stride=(N+1)*(M+1);
- for(let layer=0;layer<2;layer++)for(let i=0;i<N;i++)for(let j=0;j<M;j++){
-  const q=layer*stride+i*(M+1)+j,r=q+M+1;
-  if(layer)faces.push(q,q+1,r,q+1,r+1,r);else faces.push(q,r,q+1,q+1,r,r+1);
+ for(let side=0;side<2;side++)for(let i=0;i<N;i++)for(let j=0;j<M;j++){
+  const q=side*stride+i*(M+1)+j,r=q+M+1;
+  if(side)indices.push(q,q+1,r,q+1,r+1,r);else indices.push(q,r,q+1,q+1,r,r+1);
  }
- // Close the thin perimeter so each petal has real volume.
- for(let i=0;i<N;i++){const q=i*(M+1),r=q+M+1;faces.push(q,r,stride+r,stride+r,stride+q,q);}
- for(let i=0;i<N;i++){const q=i*(M+1)+M,r=q+M+1;faces.push(q,stride+q,r,r,stride+q,stride+r);}
- for(let j=0;j<M;j++){const q=j,r=j+1;faces.push(q,stride+q,r,r,stride+q,stride+r);}
- const last=N*(M+1);for(let j=0;j<M;j++){const q=last+j,r=q+1;faces.push(q,r,stride+r,stride+r,stride+q,q);}
- const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(verts,3));geo.setIndex(faces);geo.computeVertexNormals();
- const mesh=new THREE.Mesh(geo,material);mesh.castShadow=true;mesh.receiveShadow=true;return mesh;
+ const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(verts,3));geo.setIndex(indices);geo.computeVertexNormals();
+ const petal=new THREE.Mesh(geo,material);petal.castShadow=true;petal.receiveShadow=true;return petal;
 }
+const petalM=[
+ new THREE.MeshPhysicalMaterial({color:0xf5cbd8,roughness:.28,metalness:0,transparent:true,opacity:.88,side:THREE.DoubleSide,clearcoat:.7,clearcoatRoughness:.25}),
+ new THREE.MeshPhysicalMaterial({color:0xffe8ed,roughness:.24,transparent:true,opacity:.91,side:THREE.DoubleSide,clearcoat:.8}),
+ new THREE.MeshPhysicalMaterial({color:0xeeb4c7,roughness:.3,transparent:true,opacity:.82,side:THREE.DoubleSide,clearcoat:.65}),
+ new THREE.MeshPhysicalMaterial({color:0xfff2ed,roughness:.27,transparent:true,opacity:.9,side:THREE.DoubleSide,clearcoat:.7})
+];
 coords.forEach((v,i)=>{
- const g=new THREE.Group();g.position.set(v[0],0,v[1]);g.scale.setScalar(.82);scene.add(g);
- const pad=new THREE.Mesh(new THREE.CircleGeometry(1.16,64),new THREE.MeshStandardMaterial({color:0x718f68,roughness:.62,side:THREE.DoubleSide}));pad.rotation.x=-Math.PI/2;pad.scale.y=.8;pad.position.y=.02;g.add(pad);
- // Three overlapping rings, gently cupped and increasingly upright toward the center.
+ const g=new THREE.Group();g.position.set(v[0],0,v[1]);g.scale.setScalar(.78);scene.add(g);
+ const pad=new THREE.Mesh(new THREE.CircleGeometry(1.22,64),new THREE.MeshStandardMaterial({color:0x78936e,roughness:.68,side:THREE.DoubleSide}));pad.rotation.x=-Math.PI/2;pad.scale.y=.82;pad.position.y=.015;g.add(pad);
+ // Four staggered petal whorls. Outer petals open outward; inner petals lift toward the light.
  const rings=[
-  {n:13,len:1.12,w:.30,y:.20,r:.20,rise:.12,cup:.13,tilt:-.10},
-  {n:11,len:.94,w:.275,y:.34,r:.15,rise:.25,cup:.15,tilt:-.25},
-  {n:9,len:.72,w:.24,y:.49,r:.10,rise:.35,cup:.16,tilt:-.38}
+  {n:15,len:1.22,w:.31,y:.20,r:.16,arch:.22,cup:.18,tilt:-.13},
+  {n:13,len:1.03,w:.285,y:.32,r:.12,arch:.28,cup:.19,tilt:-.30},
+  {n:11,len:.82,w:.255,y:.46,r:.08,arch:.34,cup:.20,tilt:-.49},
+  {n:8,len:.62,w:.22,y:.59,r:.04,arch:.38,cup:.20,tilt:-.68}
  ];
  rings.forEach((L,li)=>{for(let j=0;j<L.n;j++){
-  const angle=(j/L.n)*Math.PI*2+li*.23;
-  const petal=createLotusPetal(L.len,L.w,L.rise,L.cup,petalM[(i+j+li)%4]);
+  const angle=j/L.n*Math.PI*2+li*.20+(i%2)*.08;
+  const petal=makeSilkPetal(L.len,L.w,L.arch,L.cup,petalM[(j+li+i)%4]);
   petal.position.set(Math.sin(angle)*L.r,L.y,Math.cos(angle)*L.r);
-  petal.rotation.order='YXZ';petal.rotation.y=angle;petal.rotation.x=L.tilt;g.add(petal);
+  petal.rotation.order='YXZ';petal.rotation.y=angle;petal.rotation.x=L.tilt;
+  g.add(petal);
  }});
- // Small, understated seed head and fine stamens.
- const pod=new THREE.Mesh(new THREE.SphereGeometry(.12,24,18),new THREE.MeshPhysicalMaterial({color:0xe5c879,roughness:.5}));
- pod.position.y=.73;pod.scale.set(1,.7,1);g.add(pod);
- for(let k=0;k<18;k++){
-  const angle=k*Math.PI*2/18;
-  const filament=new THREE.Mesh(new THREE.CylinderGeometry(.006,.009,.105,7),new THREE.MeshStandardMaterial({color:0xe8cb86}));
-  filament.position.set(Math.sin(angle)*.105,.78,Math.cos(angle)*.105);g.add(filament);
-  const anther=new THREE.Mesh(new THREE.SphereGeometry(.012,8,8),new THREE.MeshStandardMaterial({color:0xffedc1}));
-  anther.position.set(Math.sin(angle)*.105,.835,Math.cos(angle)*.105);g.add(anther);
+ // A small lotus receptacle with a fine, delicate crown of stamens.
+ const heart=new THREE.Mesh(new THREE.SphereGeometry(.13,28,20),new THREE.MeshPhysicalMaterial({color:0xe9c978,roughness:.42,clearcoat:.5}));
+ heart.position.y=.79;heart.scale.set(1,.62,1);g.add(heart);
+ for(let k=0;k<24;k++){
+  const angle=k*Math.PI*2/24;
+  const filament=new THREE.Mesh(new THREE.CylinderGeometry(.006,.009,.13,8),new THREE.MeshStandardMaterial({color:0xe8c77d}));
+  filament.position.set(Math.sin(angle)*.12,.84,Math.cos(angle)*.12);g.add(filament);
+  const anther=new THREE.Mesh(new THREE.SphereGeometry(.014,10,8),new THREE.MeshStandardMaterial({color:0xffefc8}));
+  anther.position.set(Math.sin(angle)*.12,.91,Math.cos(angle)*.12);g.add(anther);
  }
  g.userData.index=i;flowers.push(g);
 });
