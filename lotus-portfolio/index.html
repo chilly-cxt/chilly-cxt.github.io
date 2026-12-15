@@ -23,17 +23,18 @@ const leafMat=new THREE.MeshStandardMaterial({color:0x718f68,side:THREE.DoubleSi
 const coords=[[-3,-2],[2,-4],[5,1],[-5,3]],flowers=[];
 // Botanical lotus: many translucent, softly curved petals, inspired by real layered pink water lilies.
 function makeSilkPetal(length,width,arch,cup,material){
- const N=36,M=20,verts=[],indices=[];
+ const N=40,M=22,verts=[],indices=[];
  for(let side=0;side<2;side++){
   for(let i=0;i<=N;i++){
    const u=i/N;
-   // Narrow base, full rounded shoulders, and a softly rounded tip.
-   const profile=Math.pow(Math.sin(Math.PI*Math.pow(u,.88)),.72)*(.82+.18*u);
+   // Soft rounded petal. Its outer tip bends back toward the flower center,
+   // while the side edges rise to form a cupped, inward-facing bowl.
+   const profile=Math.pow(Math.sin(Math.PI*Math.pow(u,.82)),.68)*(.84+.16*u);
    for(let j=0;j<=M;j++){
     const v=j/M*2-1;
     const x=v*width*profile;
-    const z=u*length;
-    const y=arch*Math.sin(Math.PI*u*.86)+cup*v*v*profile*.22+(side?-0.025:0);
+    const z=length*(u-.48*u*u);
+    const y=arch*(.18*u+Math.sin(Math.PI*u*.72)*.42)+cup*v*v*profile*.34+(side?-.022:0);
     verts.push(x,y,z);
    }
   }
@@ -55,12 +56,12 @@ const petalM=[
 coords.forEach((v,i)=>{
  const g=new THREE.Group();g.position.set(v[0],0,v[1]);g.scale.setScalar(.78);scene.add(g);
  const pad=new THREE.Mesh(new THREE.CircleGeometry(1.22,64),new THREE.MeshStandardMaterial({color:0x78936e,roughness:.68,side:THREE.DoubleSide}));pad.rotation.x=-Math.PI/2;pad.scale.y=.82;pad.position.y=.015;g.add(pad);
- // Four staggered petal whorls. Outer petals open outward; inner petals lift toward the light.
+ // Four staggered whorls curl inward: tips turn back toward the heart and petal edges cup upward.
  const rings=[
-  {n:15,len:1.22,w:.31,y:.20,r:.16,arch:.22,cup:.18,tilt:-.13},
-  {n:13,len:1.03,w:.285,y:.32,r:.12,arch:.28,cup:.19,tilt:-.30},
-  {n:11,len:.82,w:.255,y:.46,r:.08,arch:.34,cup:.20,tilt:-.49},
-  {n:8,len:.62,w:.22,y:.59,r:.04,arch:.38,cup:.20,tilt:-.68}
+  {n:15,len:1.12,w:.32,y:.20,r:.16,arch:.28,cup:.24,tilt:-.22},
+  {n:13,len:.96,w:.30,y:.32,r:.12,arch:.34,cup:.25,tilt:-.38},
+  {n:11,len:.78,w:.27,y:.46,r:.08,arch:.40,cup:.26,tilt:-.55},
+  {n:8,len:.60,w:.235,y:.58,r:.04,arch:.44,cup:.27,tilt:-.72}
  ];
  rings.forEach((L,li)=>{for(let j=0;j<L.n;j++){
   const angle=j/L.n*Math.PI*2+li*.20+(i%2)*.08;
