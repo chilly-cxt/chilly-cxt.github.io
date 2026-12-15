@@ -29,7 +29,7 @@ function makePetal(length,width,arch,cup,droop,curl,material){
        cTip=new THREE.Color(0xec93b8),cEdge=new THREE.Color(0xefa3c0),tmp=new THREE.Color();
  for(let i=0;i<=N;i++){
   const u=i/N;
-  const profile=Math.pow(Math.max(0,Math.sin(Math.PI*Math.pow(u,.8))),.65)*(1-u*u*.22);
+  const profile=Math.pow(Math.max(0,Math.sin(Math.PI*Math.pow(u,.65))),.65)*(1-u*u*.22);
   for(let j=0;j<=M;j++){
    const v=j/M*2-1;
    const x=v*width*profile;
@@ -65,16 +65,16 @@ grad.addColorStop(0,'rgba(255,240,246,.9)');grad.addColorStop(.45,'rgba(250,214,
 gctx.fillStyle=grad;gctx.fillRect(0,0,128,128);
 const glowTex=new THREE.CanvasTexture(glowCanvas);
 coords.forEach((v,i)=>{
- const g=new THREE.Group();g.position.set(v[0],0,v[1]);g.scale.setScalar(.82);scene.add(g);
+ const g=new THREE.Group();g.position.set(v[0],0,v[1]);g.scale.set(.82,1.05,.82);scene.add(g);
  const pad=new THREE.Mesh(new THREE.CircleGeometry(1.38,64),new THREE.MeshStandardMaterial({color:0x7d9a76,roughness:.7,side:THREE.DoubleSide}));pad.rotation.x=-Math.PI/2;pad.scale.y=.82;pad.position.y=.015;g.add(pad);
  const glow=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex,transparent:true,opacity:.4,depthWrite:false,blending:THREE.AdditiveBlending}));
  glow.scale.setScalar(3);glow.position.y=.6;glow.renderOrder=1;g.add(glow);
  // Four cupped whorls: petals stand up and their tips curl inward, like a 🪷.
  const rings=[
-  {n:8,len:1.28,w:.40,y:.16,r:.16,arch:.34,cup:.16,droop:.03,tilt:-.58,curl:.48},
-  {n:7,len:1.08,w:.36,y:.30,r:.11,arch:.36,cup:.17,droop:.02,tilt:-.78,curl:.52},
-  {n:6,len:.88,w:.32,y:.44,r:.07,arch:.38,cup:.18,droop:.01,tilt:-.98,curl:.55},
-  {n:5,len:.66,w:.27,y:.56,r:.03,arch:.38,cup:.18,droop:0,tilt:-1.15,curl:.58}
+  {n:8,len:1.22,w:.42,y:.14,r:.13,arch:.30,cup:.18,droop:.01,tilt:-.88,curl:.60},
+  {n:7,len:1.04,w:.38,y:.26,r:.09,arch:.32,cup:.19,droop:0,tilt:-1.06,curl:.63},
+  {n:6,len:.86,w:.33,y:.38,r:.06,arch:.34,cup:.20,droop:0,tilt:-1.22,curl:.66},
+  {n:5,len:.66,w:.28,y:.50,r:.03,arch:.34,cup:.20,droop:0,tilt:-1.38,curl:.68}
  ];
  rings.forEach((L,li)=>{for(let j=0;j<L.n;j++){
   const seed=Math.abs(Math.sin(i*12.9898+j*78.233+li*37.719)*43758.5453)%1;
