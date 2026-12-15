@@ -23,7 +23,7 @@ const leafMat=new THREE.MeshStandardMaterial({color:0x718f68,side:THREE.DoubleSi
 const coords=[[-3,-2],[2,-4],[5,1],[-5,3]],flowers=[];
 // Dreamy translucent lotus, after the reference: airy layered pointed petals,
 // cream at the base melting into blush pink at the tips, pearlescent sheen, soft halo.
-function makePetal(length,width,arch,cup,droop,material){
+function makePetal(length,width,arch,cup,droop,curl,material){
  const N=36,M=18,verts=[],colors=[],indices=[];
  const cBase=new THREE.Color(0xfff8f1),cMid=new THREE.Color(0xf6c9da),
        cTip=new THREE.Color(0xec93b8),cEdge=new THREE.Color(0xefa3c0),tmp=new THREE.Color();
@@ -33,7 +33,7 @@ function makePetal(length,width,arch,cup,droop,material){
   for(let j=0;j<=M;j++){
    const v=j/M*2-1;
    const x=v*width*profile;
-   const z=length*(u-.22*u*u*u);
+   const z=length*(u-curl*u*u*u);
    const y=arch*Math.sin(Math.PI*Math.pow(u,.9))*.6+cup*v*v*profile-droop*u*u*u;
    verts.push(x,y,z);
    if(u<.55)tmp.lerpColors(cBase,cMid,u/.55);else tmp.lerpColors(cMid,cTip,(u-.55)/.45);
@@ -69,17 +69,17 @@ coords.forEach((v,i)=>{
  const pad=new THREE.Mesh(new THREE.CircleGeometry(1.38,64),new THREE.MeshStandardMaterial({color:0x7d9a76,roughness:.7,side:THREE.DoubleSide}));pad.rotation.x=-Math.PI/2;pad.scale.y=.82;pad.position.y=.015;g.add(pad);
  const glow=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex,transparent:true,opacity:.4,depthWrite:false,blending:THREE.AdditiveBlending}));
  glow.scale.setScalar(3);glow.position.y=.6;glow.renderOrder=1;g.add(glow);
- // Four airy whorls: outer petals open wide and droop, inner ones rise and gently close.
+ // Four cupped whorls: petals stand up and their tips curl inward, like a 🪷.
  const rings=[
-  {n:9,len:1.34,w:.36,y:.18,r:.14,arch:.38,cup:.12,droop:.12,tilt:-.30},
-  {n:8,len:1.12,w:.33,y:.32,r:.10,arch:.42,cup:.14,droop:.08,tilt:-.50},
-  {n:7,len:.90,w:.29,y:.46,r:.06,arch:.44,cup:.15,droop:.04,tilt:-.70},
-  {n:5,len:.64,w:.24,y:.58,r:.03,arch:.44,cup:.16,droop:.01,tilt:-.92}
+  {n:8,len:1.28,w:.40,y:.16,r:.16,arch:.34,cup:.16,droop:.03,tilt:-.58,curl:.48},
+  {n:7,len:1.08,w:.36,y:.30,r:.11,arch:.36,cup:.17,droop:.02,tilt:-.78,curl:.52},
+  {n:6,len:.88,w:.32,y:.44,r:.07,arch:.38,cup:.18,droop:.01,tilt:-.98,curl:.55},
+  {n:5,len:.66,w:.27,y:.56,r:.03,arch:.38,cup:.18,droop:0,tilt:-1.15,curl:.58}
  ];
  rings.forEach((L,li)=>{for(let j=0;j<L.n;j++){
   const seed=Math.abs(Math.sin(i*12.9898+j*78.233+li*37.719)*43758.5453)%1;
   const angle=j/L.n*Math.PI*2+li*.38+(i%2)*.12+(seed-.5)*.09;
-  const petal=makePetal(L.len,L.w,L.arch,L.cup,L.droop,petalM[(j+li+i)%3]);
+  const petal=makePetal(L.len,L.w,L.arch,L.cup,L.droop,L.curl,petalM[(j+li+i)%3]);
   petal.position.set(Math.sin(angle)*L.r,L.y,Math.cos(angle)*L.r);
   petal.rotation.order='YXZ';petal.rotation.y=angle;petal.rotation.x=L.tilt+(seed-.5)*.07;
   petal.scale.setScalar(.93+seed*.15);
@@ -87,13 +87,13 @@ coords.forEach((v,i)=>{
  }});
  // Pale golden heart with fine stamens.
  const heart=new THREE.Mesh(new THREE.SphereGeometry(.12,28,20),new THREE.MeshPhysicalMaterial({color:0xe9d18c,roughness:.45,clearcoat:.4,emissive:new THREE.Color(0xf3df9e),emissiveIntensity:.18}));
- heart.position.y=.74;heart.scale.set(1,.62,1);g.add(heart);
+ heart.position.y=.68;heart.scale.set(1,.62,1);g.add(heart);
  for(let k=0;k<18;k++){
   const angle=k*Math.PI*2/18;
   const filament=new THREE.Mesh(new THREE.CylinderGeometry(.005,.008,.12,8),new THREE.MeshStandardMaterial({color:0xeed9a0}));
-  filament.position.set(Math.sin(angle)*.11,.8,Math.cos(angle)*.11);g.add(filament);
+  filament.position.set(Math.sin(angle)*.11,.74,Math.cos(angle)*.11);g.add(filament);
   const anther=new THREE.Mesh(new THREE.SphereGeometry(.013,10,8),new THREE.MeshStandardMaterial({color:0xfff3cf}));
-  anther.position.set(Math.sin(angle)*.11,.87,Math.cos(angle)*.11);g.add(anther);
+  anther.position.set(Math.sin(angle)*.11,.81,Math.cos(angle)*.11);g.add(anther);
  }
  g.userData.index=i;flowers.push(g);
 });
