@@ -77,13 +77,13 @@
 }
 
 .photoCard{perspective:1200px;background:none;box-shadow:none;padding:0}
-.photoInner{position:relative;transform-style:preserve-3d;-webkit-transform-style:preserve-3d;transition:transform .7s cubic-bezier(.3,.8,.3,1)}
-.photoCard.flipped .photoInner{transform:rotateY(180deg)}
-.photoFront,.photoBack{backface-visibility:hidden;-webkit-backface-visibility:hidden;
+.photoInner{position:relative;transition:transform .26s ease-in}
+.photoCard.flipped .photoFront{visibility:hidden}
+.photoCard.flipped .photoBack{display:flex}
+.photoFront,.photoBack{
  background:#fffdf7;padding:14px 14px 46px;border-radius:6px;
  box-shadow:0 22px 44px rgba(74,92,80,.35)}
-.photoFront{transform:rotateY(0deg) translateZ(1px)}
-.photoBack{position:absolute;inset:0;transform:rotateY(180deg) translateZ(1px);display:flex;flex-direction:column;
+.photoBack{position:absolute;inset:0;display:none;flex-direction:column;
  align-items:center;justify-content:center;gap:18px;padding:24px}
 .photoBack .cap{font-size:22px;color:#8a6a7a;letter-spacing:.14em;text-align:center;line-height:1.7}
 .photoBack .heart{background:none;border:none;box-shadow:none;font-size:40px;color:#e3c3d2;
@@ -97,6 +97,25 @@
 @keyframes spinDisc{to{transform:rotate(360deg)}}
 #randomSong{padding:11px 20px;font-size:15px}
 @media(max-width:760px){#nowCover{width:72px;height:72px}}
+
+#lanternBtn{position:fixed;z-index:6;left:20px;bottom:64px;padding:12px 20px;font-size:15px}
+#wishPanel{position:fixed;inset:0;z-index:25;display:none;align-items:center;justify-content:center;
+ background:rgba(70,90,84,.35);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+#wishPanel.open{display:flex}
+#wishCard{background:rgba(255,251,243,.97);border-radius:22px;padding:30px 30px 24px;
+ width:min(420px,88vw);box-shadow:0 28px 60px rgba(60,80,72,.35);text-align:center;color:#6d5561}
+#wishCard .t{font-size:24px;letter-spacing:.3em;margin-bottom:6px}
+#wishCard .s{font-size:13px;color:#a58b98;letter-spacing:.14em;margin-bottom:18px}
+#wishInput{width:100%;box-sizing:border-box;border:1px solid #e8d3dd;border-radius:14px;
+ padding:13px 16px;font:inherit;font-size:16px;color:#6d5561;background:#fff;outline:none;text-align:center}
+#wishInput:focus{border-color:#d99cba}
+#wishActions{display:flex;gap:12px;justify-content:center;margin-top:20px}
+#wishActions button{padding:11px 24px;font-size:15px}
+#wishToast{position:fixed;z-index:26;left:50%;bottom:110px;transform:translateX(-50%) translateY(16px);
+ background:rgba(255,251,243,.96);color:#8a5f76;padding:12px 24px;border-radius:999px;font-size:16px;
+ letter-spacing:.1em;box-shadow:0 16px 36px rgba(60,80,72,.3);opacity:0;pointer-events:none;
+ transition:opacity .4s,transform .4s;max-width:86vw;text-align:center}
+#wishToast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 </style>
 <div id="gallery">
  <div id="galleryHead">
@@ -132,6 +151,18 @@
   </div>
  </div>
 </div>
+
+<button id="lanternBtn">🪔 放河灯</button>
+<div id="wishPanel"><div id="wishCard">
+ <div class="t">放河灯</div>
+ <div class="s">写一句愿望，让它漂向湖心亭</div>
+ <input id="wishInput" maxlength="30" placeholder="比如：愿新的一年顺顺利利">
+ <div id="wishActions">
+  <button id="wishRelease">放灯 ✿</button>
+  <button id="wishCancel">算了</button>
+ </div>
+</div></div>
+<div id="wishToast"></div>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script></head><body><div id="scene"></div><div class="top"><span>✿ LOTUS JOURNEY</span><span class="top-right"><span>MY CREATIVE PORTFOLIO</span><a class="github-icon" href="https://github.com/chilly-cxt" target="_blank" rel="noopener" aria-label="GitHub" title="github.com/chilly-cxt"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg></a></span></div><div class="hero" id="hero"><div>✧ lessons from a lotus flower ✧</div><h1>A little place to bloom</h1><p>在水面与花朵之间，收藏每一次创作。</p></div><button id="start">乘船，开始一段旅程　✿</button><button id="next">继续向前 →</button><div id="hint">take your time · let yourself bloom</div><button id="dayNight" title="昼夜切换" style="position:fixed;z-index:6;right:20px;bottom:64px;width:52px;height:52px;border-radius:50%;font-size:22px;padding:0">☾</button><button id="exitPavilion" style="display:none;position:fixed;z-index:6;top:20px;left:50%;transform:translateX(-50%);padding:9px 18px;font-size:15px">离开亭子 ✕</button><aside id="panel"><button id="close">关闭 ✕</button><small id="num">A PETAL / 01</small><h2 id="title"></h2><img id="cover" alt="作品图片"><p id="desc"></p><a id="link" target="_blank" rel="noopener">打开完整作品 ↗</a></aside><div id="error">3D 场景加载失败，请刷新页面或检查网络。</div>
 <script type="module">
 import * as THREE from 'three';
@@ -354,7 +385,9 @@ PHOTOS.forEach((src,i)=>{
    return;
   }
   if(e.target.classList.contains('zoom')){openLightbox(i);return}
-  card.classList.toggle('flipped');
+  const inner=card.querySelector('.photoInner');
+  inner.style.transform='scaleX(0)';
+  setTimeout(()=>{card.classList.toggle('flipped');inner.style.transform='scaleX(1)'},260);
  };
  strip.appendChild(card);
 });
@@ -511,6 +544,9 @@ renderer.domElement.addEventListener('pointerup',e=>{
  if(moved>7||Date.now()-downAt.t>450)return;
  mouse.set(e.clientX/innerWidth*2-1,-e.clientY/innerHeight*2+1);
  ray.setFromCamera(mouse,camera);
+ const lanternHit=ray.intersectObjects(lanterns,true)[0];
+ if(lanternHit){let o=lanternHit.object;while(o.parent&&!o.userData.wish)o=o.parent;
+  if(o.userData.wish){showWishToast('🪔 '+o.userData.wish);return}}
  if(ray.intersectObject(pavilion,true)[0])return;
  const hit=ray.intersectObject(water)[0];
  if(hit)spawnRipple(hit.point);
@@ -524,6 +560,81 @@ function sailToPavilion(){
   to:new THREE.Vector3(0,.05,-16.2)};
  tweenCamera(new THREE.Vector3(0,3.4,-10.5),new THREE.Vector3(0,1.7,-20),3.4);
  setTimeout(()=>{step=0;document.querySelector('#next').textContent='继续向前 →';enterPavilion()},3550);
+}
+
+// --- river lanterns with wishes ---
+const lanterns=[];
+function glowTexture(){
+ const c=document.createElement('canvas');c.width=c.height=128;
+ const x=c.getContext('2d'),g=x.createRadialGradient(64,64,2,64,64,64);
+ g.addColorStop(0,'rgba(255,214,150,.95)');g.addColorStop(.35,'rgba(255,190,120,.45)');
+ g.addColorStop(1,'rgba(255,190,120,0)');
+ x.fillStyle=g;x.fillRect(0,0,128,128);
+ return new THREE.CanvasTexture(c);
+}
+const lanternGlowTex=glowTexture();
+function wishSprite(text){
+ const c=document.createElement('canvas');c.width=512;c.height=96;
+ const x=c.getContext('2d');
+ x.font='44px "Songti SC","STSong",serif';x.textAlign='center';x.textBaseline='middle';
+ x.shadowColor='rgba(90,60,70,.55)';x.shadowBlur=10;
+ x.fillStyle='#fff6ea';x.fillText(text,256,50);
+ const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),
+  transparent:true,depthWrite:false}));
+ sp.scale.set(2.1,.4,1);sp.position.y=1.25;return sp;
+}
+function makeLantern(wish,progress){
+ const g=new THREE.Group();
+ const wood=new THREE.MeshStandardMaterial({color:0x8a5a3b,roughness:.8});
+ const base=new THREE.Mesh(new THREE.CylinderGeometry(.52,.58,.09,24),wood);
+ base.position.y=.05;g.add(base);
+ const paper=new THREE.Mesh(new THREE.CylinderGeometry(.34,.34,.52,6,1,true),
+  new THREE.MeshStandardMaterial({color:0xffe3b3,emissive:0xffa64d,emissiveIntensity:1.15,
+   roughness:.6,side:THREE.DoubleSide}));
+ paper.position.y=.42;g.add(paper);
+ const capTop=new THREE.Mesh(new THREE.ConeGeometry(.46,.2,6),wood);
+ capTop.position.y=.78;g.add(capTop);
+ const capBottom=new THREE.Mesh(new THREE.CylinderGeometry(.4,.4,.06,6),wood);
+ capBottom.position.y=.15;g.add(capBottom);
+ for(let i=0;i<6;i++){
+  const a=i/6*Math.PI*2+Math.PI/6;
+  const rib=new THREE.Mesh(new THREE.CylinderGeometry(.016,.016,.52,6),wood);
+  rib.position.set(Math.cos(a)*.34,.42,Math.sin(a)*.34);g.add(rib);
+ }
+ const tassel=new THREE.Mesh(new THREE.ConeGeometry(.07,.24,10),
+  new THREE.MeshStandardMaterial({color:0xc94f6d,roughness:.7}));
+ tassel.position.y=-.02;tassel.rotation.x=Math.PI;g.add(tassel);
+ const glow=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex,transparent:true,
+  opacity:.8,depthWrite:false,blending:THREE.AdditiveBlending}));
+ glow.scale.set(1.6,1.6,1);glow.position.y=.42;glow.raycast=()=>{};g.add(glow);
+ g.add(wishSprite(wish));
+ g.userData={wish,progress:progress??0,seed:Math.random()*10,lane:(Math.random()-.5)*3.4};
+ scene.add(g);lanterns.push(g);return g;
+}
+let savedWishes=[];
+try{savedWishes=JSON.parse(localStorage.getItem('lotus-wishes')||'[]')}catch(e){}
+savedWishes.slice(-12).forEach((w,i)=>makeLantern(w,.15+i*.07));
+const wishPanel=document.querySelector('#wishPanel'),wishInput=document.querySelector('#wishInput');
+document.querySelector('#lanternBtn').onclick=()=>{
+ wishPanel.classList.add('open');setTimeout(()=>wishInput.focus(),60);
+};
+document.querySelector('#wishCancel').onclick=()=>wishPanel.classList.remove('open');
+function releaseLantern(){
+ const wish=wishInput.value.trim()||'愿一切顺顺利利';
+ wishPanel.classList.remove('open');wishInput.value='';
+ makeLantern(wish,0);
+ savedWishes.push(wish);
+ try{localStorage.setItem('lotus-wishes',JSON.stringify(savedWishes.slice(-30)))}catch(e){}
+ showWishToast('河灯已放，愿望正漂向湖心亭 🪔');
+}
+document.querySelector('#wishRelease').onclick=releaseLantern;
+wishInput.addEventListener('keydown',e=>{if(e.key==='Enter')releaseLantern()});
+let toastTimer=null;
+function showWishToast(text){
+ const toast=document.querySelector('#wishToast');
+ toast.textContent=text;toast.classList.add('show');
+ clearTimeout(toastTimer);
+ toastTimer=setTimeout(()=>toast.classList.remove('show'),3400);
 }
 let inside=false,camTween=null;
 function tweenCamera(toPos,toTarget,dur){
@@ -594,7 +705,20 @@ const clock=new THREE.Clock();function animate(){requestAnimationFrame(animate);
   g.position.y=.035+Math.sin(t*.8+i)*.035;g.rotation.z=Math.sin(t*.3+i)*.02;
   const bt=t-flowerBloom[i],bloom=bt<1.6?1+Math.sin(bt/1.6*Math.PI)*.22:1;
   g.scale.setScalar(bloom);
- });boat.position.y=.05+Math.sin(t*1.5)*.035;pavilionLight.intensity=((inside?5.5:7)+Math.sin(t*2.3)*.8)*(1+nightK*1.7);pavilionGlow.material.opacity=(inside?.1:.4)+nightK*.3+Math.sin(t*1.7)*.04;const rp=(t*.14)%1;ripple.scale.setScalar(1+rp*.55);ripple.material.opacity=.22*(1-rp);sparkles.rotation.y=t*.012;sparkles.position.y=Math.sin(t*.4)*.15;const dtN=Math.min(.08,t-(animate.lastT??t));animate.lastT=t;
+ });boat.position.y=.05+Math.sin(t*1.5)*.035;pavilionLight.intensity=((inside?5.5:7)+Math.sin(t*2.3)*.8)*(1+nightK*1.7);pavilionGlow.material.opacity=(inside?.1:.4)+nightK*.3+Math.sin(t*1.7)*.04;const rp=(t*.14)%1;ripple.scale.setScalar(1+rp*.55);ripple.material.opacity=.22*(1-rp);sparkles.rotation.y=t*.012;sparkles.position.y=Math.sin(t*.4)*.15;for(const g of lanterns){
+  const u=g.userData;
+  u.progress=Math.min(1,u.progress+.00045);
+  const e=u.progress;
+  if(e<1){
+   g.position.set(u.lane*(1-e)+Math.sin(t*.5+u.seed)*.35,
+    .06+Math.sin(t*1.3+u.seed)*.035,7.5-e*21.5);
+  }else{
+   const a=t*.05+u.seed;
+   g.position.set(Math.cos(a)*4.6,.06+Math.sin(t*1.3+u.seed)*.035,-20+Math.sin(a)*4.6);
+  }
+  g.rotation.y=Math.sin(t*.4+u.seed)*.25;
+ }
+ const dtN=Math.min(.08,t-(animate.lastT??t));animate.lastT=t;
  nightK+=Math.max(-dtN*1.1,Math.min(dtN*1.1,nightTarget-nightK));
  scene.background.copy(DAY.bg).lerp(NIGHT.bg,nightK);
  scene.fog.color.copy(scene.background);
