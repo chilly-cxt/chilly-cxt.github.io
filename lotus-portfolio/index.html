@@ -50,14 +50,56 @@ const sparkles=new THREE.Points(sparkGeo,new THREE.PointsMaterial({color:0xffeef
 scene.add(sparkles);
 for(let i=0;i<30;i++){const p=new THREE.Mesh(new THREE.CircleGeometry(.3+Math.random()*.5,24),leafMat);p.rotation.x=-Math.PI/2;p.position.set((Math.random()-.5)*28,-.1,(Math.random()-.5)*28);p.scale.y=.8;scene.add(p)}
 const treeMat=new THREE.MeshStandardMaterial({color:0x66825e});for(const [x,z] of [[-11,-2],[11,-1],[-14,7],[14,8]]){const t=new THREE.Mesh(new THREE.CylinderGeometry(.1,.2,4,8),new THREE.MeshStandardMaterial({color:0x526a52}));t.position.set(x,2,z);scene.add(t);for(let j=0;j<7;j++){const a=j*Math.PI*2/7,l=new THREE.Mesh(new THREE.ConeGeometry(.55,3,5),treeMat);l.position.set(x+Math.cos(a),3,z+Math.sin(a));scene.add(l)}}
+// Distant pavilion at the heart of the lake: click it to read the personal introduction.
+const pavilion=new THREE.Group();pavilion.position.set(0,0,-20);pavilion.scale.setScalar(.9);scene.add(pavilion);
+const stoneMat=new THREE.MeshStandardMaterial({color:0x93a89b,roughness:.85});
+const pillarMat=new THREE.MeshStandardMaterial({color:0xf3ead9,roughness:.55});
+const woodMat=new THREE.MeshStandardMaterial({color:0xa87f6d,roughness:.7});
+const roofMat=new THREE.MeshStandardMaterial({color:0x6f8f83,roughness:.6,flatShading:true});
+const roofMat2=new THREE.MeshStandardMaterial({color:0x84a495,roughness:.6,flatShading:true});
+const goldMat=new THREE.MeshStandardMaterial({color:0xe6c98a,roughness:.35,emissive:new THREE.Color(0xc9a45c),emissiveIntensity:.25});
+
+function addMesh(geo,mat,x,y,z){const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);pavilion.add(m);return m}
+addMesh(new THREE.CylinderGeometry(2.3,2.55,.42,36),stoneMat,0,.05,0);
+addMesh(new THREE.CylinderGeometry(1.95,2.05,.2,36),stoneMat,0,.34,0);
+for(let i=0;i<6;i++){
+ const a=i*Math.PI/3+Math.PI/6,x=Math.sin(a)*1.45,z=Math.cos(a)*1.45;
+ addMesh(new THREE.CylinderGeometry(.09,.11,2.3,12),pillarMat,x,1.58,z);
+ addMesh(new THREE.CylinderGeometry(.16,.18,.14,12),stoneMat,x,.5,z);
+}
+const beam=addMesh(new THREE.TorusGeometry(1.45,.07,10,48),woodMat,0,2.72,0);beam.rotation.x=Math.PI/2;
+const rail=addMesh(new THREE.TorusGeometry(1.45,.04,8,48),woodMat,0,1.02,0);rail.rotation.x=Math.PI/2;
+for(let i=0;i<24;i++){
+ const a=i*Math.PI/12;
+ addMesh(new THREE.CylinderGeometry(.025,.025,.55,6),woodMat,Math.sin(a)*1.45,.74,Math.cos(a)*1.45);
+}
+addMesh(new THREE.ConeGeometry(2.6,1.18,6),roofMat,0,3.32,0);
+const eave=addMesh(new THREE.TorusGeometry(2.42,.06,8,6),roofMat,0,2.76,0);eave.rotation.x=Math.PI/2;eave.rotation.z=Math.PI/6;
+addMesh(new THREE.CylinderGeometry(.82,.92,.52,6),pillarMat,0,3.95,0);
+addMesh(new THREE.ConeGeometry(1.5,.92,6),roofMat2,0,4.62,0);
+addMesh(new THREE.CylinderGeometry(.035,.035,.34,8),goldMat,0,5.2,0);
+addMesh(new THREE.SphereGeometry(.14,16,12),goldMat,0,5.42,0);
+// Warm lantern light inside, so the pavilion glows softly through the mist.
+const lantern=addMesh(new THREE.SphereGeometry(.23,20,16),
+ new THREE.MeshStandardMaterial({color:0xffe3b8,emissive:new THREE.Color(0xffc98a),emissiveIntensity:1.5,roughness:.4}),0,2.18,0);
+lantern.scale.y=1.15;
+const pavilionLight=new THREE.PointLight(0xffd2a0,18,11,1.8);pavilionLight.position.set(0,2.15,0);pavilion.add(pavilionLight);
+const pavilionGlow=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex,transparent:true,opacity:.42,depthWrite:false,blending:THREE.AdditiveBlending}));
+pavilionGlow.scale.setScalar(4.6);pavilionGlow.position.y=2.1;pavilionGlow.renderOrder=1;pavilionGlow.raycast=()=>{};pavilion.add(pavilionGlow);
+const ripple=new THREE.Mesh(new THREE.RingGeometry(2.55,2.72,64),
+ new THREE.MeshBasicMaterial({color:0xffe9f0,transparent:true,opacity:.22,depthWrite:false,side:THREE.DoubleSide}));
+ripple.rotation.x=-Math.PI/2;ripple.position.y=.03;pavilion.add(ripple);
+pavilion.userData.about=true;
 const boat=new THREE.Group(),hull=new THREE.Mesh(new THREE.CapsuleGeometry(.48,1.8,6,16),new THREE.MeshStandardMaterial({color:0x98735e}));hull.rotation.z=Math.PI/2;hull.scale.set(.55,.35,1);hull.position.y=.12;boat.add(hull);scene.add(boat);boat.position.set(0,0,8);boat.visible=false;
 let started=false,step=0;const ray=new THREE.Raycaster(),mouse=new THREE.Vector2();
-function show(i){const w=works[i];document.querySelector('#num').textContent='A PETAL / 0'+(i+1);document.querySelector('#title').textContent=w[0];document.querySelector('#desc').textContent=w[1];document.querySelector('#cover').src=w[2];document.querySelector('#link').href=w[3];document.querySelector('#panel').classList.add('open')}
+function show(i){const w=works[i];document.querySelector('#num').textContent='A PETAL / 0'+(i+1);document.querySelector('#title').textContent=w[0];const d=document.querySelector('#desc');d.textContent=w[1];d.style.whiteSpace='';const c=document.querySelector('#cover');c.style.display='';c.src=w[2];const l=document.querySelector('#link');l.href=w[3];l.textContent='打开完整作品 ↗';document.querySelector('#panel').classList.add('open')}
+function showAbout(){document.querySelector('#num').textContent='ABOUT · 湖心亭';document.querySelector('#title').textContent='湖心小亭';const d=document.querySelector('#desc');d.style.whiteSpace='pre-line';d.textContent='我是陈欣桐，网络与新媒体在读。\n在水面与花朵之间，收藏每一次创作。\n\nquiet orbit, soft life.\n在自己的轨道里转，收藏日常的小星光。';document.querySelector('#cover').style.display='none';const l=document.querySelector('#link');l.href='https://github.com/chilly-cxt';l.textContent='GitHub ↗';document.querySelector('#panel').classList.add('open')}
 document.querySelector('#start').onclick=()=>{started=true;boat.visible=true;document.querySelector('#start').style.display='none';document.querySelector('#hero').style.opacity='0';document.querySelector('#hero').style.visibility='hidden';document.querySelector('#next').style.display='block';document.querySelector('#hint').textContent='点击莲花探索作品 · 拖动视角欣赏池塘';camera.position.set(0,5,12)};
 document.querySelector('#next').onclick=()=>{step=(step+1)%4;const v=coords[step];boat.position.set(v[0]*.45,.05,v[1]+1.5);camera.position.set(v[0]*.45,5,v[1]+8);controls.target.set(v[0],0,v[1])};
 document.querySelector('#close').onclick=()=>document.querySelector('#panel').classList.remove('open');
-renderer.domElement.addEventListener('pointerdown',e=>{if(!started)return;mouse.set(e.clientX/innerWidth*2-1,-e.clientY/innerHeight*2+1);ray.setFromCamera(mouse,camera);const hit=ray.intersectObjects(flowers,true)[0];if(hit){let o=hit.object;while(o.parent&&o.userData.index===undefined&&o.parent!==scene)o=o.parent;if(o.userData.index!==undefined)show(o.userData.index)}});
-const clock=new THREE.Clock();function animate(){requestAnimationFrame(animate);const t=clock.getElapsedTime();for(let i=0;i<pos.count;i++){const x=base[i*3],z=base[i*3+2];pos.array[i*3+1]=base[i*3+1]+Math.sin(Math.hypot(x,z)*2.8-t*1.5)*.035+Math.sin(x*1.2+z-t)*.012}pos.needsUpdate=true;geo.computeVertexNormals();flowers.forEach((g,i)=>{g.position.y=.035+Math.sin(t*.8+i)*.035;g.rotation.z=Math.sin(t*.3+i)*.02});boat.position.y=.05+Math.sin(t*1.5)*.035;sparkles.rotation.y=t*.012;sparkles.position.y=Math.sin(t*.4)*.15;controls.update();renderer.render(scene,camera)}animate();
+renderer.domElement.addEventListener('pointerdown',e=>{mouse.set(e.clientX/innerWidth*2-1,-e.clientY/innerHeight*2+1);ray.setFromCamera(mouse,camera);if(ray.intersectObject(pavilion,true)[0]){showAbout();return}if(!started)return;const hit=ray.intersectObjects(flowers,true)[0];if(hit){let o=hit.object;while(o.parent&&o.userData.index===undefined&&o.parent!==scene)o=o.parent;if(o.userData.index!==undefined)show(o.userData.index)}});
+renderer.domElement.addEventListener('pointermove',e=>{mouse.set(e.clientX/innerWidth*2-1,-e.clientY/innerHeight*2+1);ray.setFromCamera(mouse,camera);renderer.domElement.style.cursor=ray.intersectObject(pavilion,true)[0]?'pointer':''});
+const clock=new THREE.Clock();function animate(){requestAnimationFrame(animate);const t=clock.getElapsedTime();for(let i=0;i<pos.count;i++){const x=base[i*3],z=base[i*3+2];pos.array[i*3+1]=base[i*3+1]+Math.sin(Math.hypot(x,z)*2.8-t*1.5)*.035+Math.sin(x*1.2+z-t)*.012}pos.needsUpdate=true;geo.computeVertexNormals();flowers.forEach((g,i)=>{g.position.y=.035+Math.sin(t*.8+i)*.035;g.rotation.z=Math.sin(t*.3+i)*.02});boat.position.y=.05+Math.sin(t*1.5)*.035;pavilionLight.intensity=17+Math.sin(t*2.3)*2;pavilionGlow.material.opacity=.4+Math.sin(t*1.7)*.05;const rp=(t*.14)%1;ripple.scale.setScalar(1+rp*.55);ripple.material.opacity=.22*(1-rp);sparkles.rotation.y=t*.012;sparkles.position.y=Math.sin(t*.4)*.15;controls.update();renderer.render(scene,camera)}animate();
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
 }catch(e){console.error(e);document.querySelector('#error').style.display='block'}
 </script></body></html>
