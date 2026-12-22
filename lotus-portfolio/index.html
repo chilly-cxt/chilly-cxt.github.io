@@ -141,6 +141,18 @@
  #dayNight{right:16px!important;bottom:56px!important}
  #hint{bottom:18px;font-size:13px}
 }
+
+#contacts{display:none;flex-direction:column;gap:10px;margin:18px 0 6px}
+#contacts .lab{font-size:12px;letter-spacing:.24em;color:#a58b98}
+#contacts .contactRow{display:flex !important;flex-direction:row;align-items:center;align-items:center;gap:12px;background:rgba(255,255,255,.65);
+ border:1px solid #ead9e2;border-radius:14px;padding:11px 16px;text-decoration:none;
+ color:#6d5561;font-size:15px;cursor:pointer;text-align:left;width:100%;box-sizing:border-box;
+ font-family:inherit;box-shadow:none;transition:background .2s,transform .2s}
+#contacts .contactRow:hover{background:#fbeef4;transform:translateX(3px)}
+.contactRow .ic{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;
+ justify-content:center;color:#fff;font-weight:700;font-size:15px;flex:0 0 auto}
+.contactRow .who{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.contactRow .act{font-size:13px;color:#c08aa5}
 </style>
 <div id="gallery">
  <div id="galleryHead">
@@ -188,7 +200,17 @@
  </div>
 </div></div>
 <div id="wishToast"></div>
-<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script></head><body><div id="scene"></div><div class="top"><span>✿ LOTUS JOURNEY</span><span class="top-right"><span>MY CREATIVE PORTFOLIO</span><a class="github-icon" href="https://github.com/chilly-cxt" target="_blank" rel="noopener" aria-label="GitHub" title="github.com/chilly-cxt"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg></a></span></div><div class="hero" id="hero"><div>✧ lessons from a lotus flower ✧</div><h1>A little place to bloom</h1><p>在水面与花朵之间，收藏每一次创作。</p></div><button id="start">乘船，开始一段旅程　✿</button><button id="next">继续向前 →</button><div id="hint">take your time · let yourself bloom</div><button id="dayNight" title="昼夜切换" style="position:fixed;z-index:6;right:20px;bottom:64px;width:52px;height:52px;border-radius:50%;font-size:22px;padding:0">☾</button><button id="exitPavilion" style="display:none;position:fixed;z-index:6;top:20px;left:50%;transform:translateX(-50%);padding:9px 18px;font-size:15px">离开亭子 ✕</button><aside id="panel"><button id="close">关闭 ✕</button><small id="num">A PETAL / 01</small><h2 id="title"></h2><img id="cover" alt="作品图片"><p id="desc"></p><a id="link" target="_blank" rel="noopener">打开完整作品 ↗</a></aside><div id="error">3D 场景加载失败，请刷新页面或检查网络。</div>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script></head><body><div id="scene"></div><div class="top"><span>✿ LOTUS JOURNEY</span><span class="top-right"><span>MY CREATIVE PORTFOLIO</span><a class="github-icon" href="https://github.com/chilly-cxt" target="_blank" rel="noopener" aria-label="GitHub" title="github.com/chilly-cxt"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg></a></span></div><div class="hero" id="hero"><div>✧ lessons from a lotus flower ✧</div><h1>A little place to bloom</h1><p>在水面与花朵之间，收藏每一次创作。</p></div><button id="start">乘船，开始一段旅程　✿</button><button id="next">继续向前 →</button><div id="hint">take your time · let yourself bloom</div><button id="dayNight" title="昼夜切换" style="position:fixed;z-index:6;right:20px;bottom:64px;width:52px;height:52px;border-radius:50%;font-size:22px;padding:0">☾</button><button id="exitPavilion" style="display:none;position:fixed;z-index:6;top:20px;left:50%;transform:translateX(-50%);padding:9px 18px;font-size:15px">离开亭子 ✕</button><aside id="panel"><button id="close">关闭 ✕</button><small id="num">A PETAL / 01</small><h2 id="title"></h2><img id="cover" alt="作品图片"><p id="desc"></p>
+<div id="contacts">
+ <div class="lab">联系我 · CONTACT</div>
+ <a class="contactRow" href="https://www.facebook.com/share/1JqHvRBTuy/?mibextid=wwXIfr" target="_blank" rel="noopener">
+  <span class="ic" style="background:#1877f2">f</span><span class="who">Facebook</span><span class="act">打开 ↗</span></a>
+ <button class="contactRow" id="kktCopy" type="button">
+  <span class="ic" style="background:#f9e000;color:#3a1d1d">K</span><span class="who">KakaoTalk · xint07921</span><span class="act">复制 ID</span></button>
+ <a class="contactRow" href="mailto:cxtong921@gmail.com">
+  <span class="ic" style="background:#ea4335">M</span><span class="who">cxtong921@gmail.com</span><span class="act">写邮件 ↗</span></a>
+</div>
+<a id="link" target="_blank" rel="noopener">打开完整作品 ↗</a></aside><div id="error">3D 场景加载失败，请刷新页面或检查网络。</div>
 <script type="module">
 import * as THREE from 'three';
 import {OrbitControls} from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/controls/OrbitControls.js';
@@ -796,6 +818,11 @@ for(let i=0;i<26;i++){
  sp.position.set(Math.cos(a)*r,.55,-10+Math.sin(a)*r*.75);
  scene.add(sp);
 }
+document.querySelector('#kktCopy').onclick=async()=>{
+ try{await navigator.clipboard.writeText('xint07921');
+  showWishToast('KakaoTalk ID 已复制：xint07921');
+ }catch(e){showWishToast('KakaoTalk ID：xint07921')}
+};
 let inside=false,camTween=null;
 function tweenCamera(toPos,toTarget,dur){
  camTween={t0:clock.getElapsedTime(),dur,fromPos:camera.position.clone(),toPos,
@@ -844,10 +871,11 @@ function showInterior(kind){
  document.querySelector('#cover').style.display='none';
  const l=document.querySelector('#link');
  l.style.display=data[3]?'':'none';l.textContent=data[3];l.href=data[4];
+ document.querySelector('#contacts').style.display=kind==='paper'?'flex':'none';
  document.querySelector('#panel').classList.add('open');
 }const ray=new THREE.Raycaster(),mouse=new THREE.Vector2();
-function show(i){const w=works[i];document.querySelector('#num').textContent='A PETAL / 0'+(i+1);document.querySelector('#title').textContent=w[0];const d=document.querySelector('#desc');d.textContent=w[1];d.style.whiteSpace='';const c=document.querySelector('#cover');c.style.display='';c.src=w[2];const l=document.querySelector('#link');l.style.display='';l.href=w[3];l.textContent='打开完整作品 ↗';document.querySelector('#panel').classList.add('open')}
-function showAbout(){document.querySelector('#num').textContent='ABOUT · 湖心亭';document.querySelector('#title').textContent='湖心小亭';const d=document.querySelector('#desc');d.style.whiteSpace='pre-line';d.textContent='我是陈欣桐，网络与新媒体在读。\n在水面与花朵之间，收藏每一次创作。\n\nquiet orbit, soft life.\n在自己的轨道里转，收藏日常的小星光。';document.querySelector('#cover').style.display='none';const l=document.querySelector('#link');l.href='https://github.com/chilly-cxt';l.textContent='GitHub ↗';document.querySelector('#panel').classList.add('open')}
+function show(i){document.querySelector('#contacts').style.display='none';const w=works[i];document.querySelector('#num').textContent='A PETAL / 0'+(i+1);document.querySelector('#title').textContent=w[0];const d=document.querySelector('#desc');d.textContent=w[1];d.style.whiteSpace='';const c=document.querySelector('#cover');c.style.display='';c.src=w[2];const l=document.querySelector('#link');l.style.display='';l.href=w[3];l.textContent='打开完整作品 ↗';document.querySelector('#panel').classList.add('open')}
+function showAbout(){document.querySelector('#contacts').style.display='flex';document.querySelector('#num').textContent='ABOUT · 湖心亭';document.querySelector('#title').textContent='湖心小亭';const d=document.querySelector('#desc');d.style.whiteSpace='pre-line';d.textContent='我是陈欣桐，网络与新媒体在读。\n在水面与花朵之间，收藏每一次创作。\n\nquiet orbit, soft life.\n在自己的轨道里转，收藏日常的小星光。';document.querySelector('#cover').style.display='none';const l=document.querySelector('#link');l.href='https://github.com/chilly-cxt';l.textContent='GitHub ↗';document.querySelector('#panel').classList.add('open')}
 document.querySelector('#start').onclick=()=>{started=true;boat.visible=true;document.querySelector('#start').style.display='none';document.querySelector('#hero').style.opacity='0';document.querySelector('#hero').style.visibility='hidden';document.querySelector('#next').style.display='block';document.querySelector('#next').textContent='继续向前 →';step=0;visitLotus(0);document.querySelector('#hint').textContent='点击莲花探索作品 · 拖动视角欣赏池塘';camera.position.set(0,5,12);controls.target.set(0,0,0)};
 document.querySelector('#next').onclick=()=>{
  if(step>=3){sailToPavilion();return}
