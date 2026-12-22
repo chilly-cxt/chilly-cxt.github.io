@@ -618,9 +618,7 @@ function makeLantern(wish,progress){
  g.userData={wish,progress:progress??0,seed:Math.random()*10,lane:(Math.random()-.5)*3.4};
  scene.add(g);lanterns.push(g);return g;
 }
-let savedWishes=[];
-try{savedWishes=JSON.parse(localStorage.getItem('lotus-wishes')||'[]')}catch(e){}
-savedWishes.slice(-12).forEach((w,i)=>makeLantern(w,.15+i*.07));
+try{localStorage.removeItem('lotus-wishes')}catch(e){} // wishes are not kept between visits
 const wishPanel=document.querySelector('#wishPanel'),wishInput=document.querySelector('#wishInput');
 document.querySelector('#lanternBtn').onclick=()=>{
  wishPanel.classList.add('open');setTimeout(()=>wishInput.focus(),60);
@@ -630,8 +628,6 @@ function releaseLantern(){
  const wish=wishInput.value.trim()||'愿一切顺顺利利';
  wishPanel.classList.remove('open');wishInput.value='';
  makeLantern(wish,0);
- savedWishes.push(wish);
- try{localStorage.setItem('lotus-wishes',JSON.stringify(savedWishes.slice(-30)))}catch(e){}
  showWishToast('河灯已放，愿望正漂向湖心亭 🪔');
 }
 document.querySelector('#wishRelease').onclick=releaseLantern;
@@ -653,7 +649,7 @@ function paintProgress(){
   d.classList.toggle('on',visitedLotus.has(i)));
 }
 function launchFirework(){
- const colors=[0xff8fb8,0xffb3cd,0xff6fa5,0xffd6e7,0xfff0f5];
+ const colors=[0xff4f92,0xff77aa,0xe83e8c,0xff9ec4,0xff5c9e];
  const color=colors[Math.floor(Math.random()*colors.length)];
  const origin=new THREE.Vector3((Math.random()-.5)*13,5.5+Math.random()*3.5,-7-Math.random()*8);
  const count=230,pos=new Float32Array(count*3),vel=[];
