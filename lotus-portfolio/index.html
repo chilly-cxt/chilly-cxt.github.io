@@ -265,7 +265,7 @@ for(let i=0;i<30;i++){const p=new THREE.Mesh(new THREE.CircleGeometry(.3+Math.ra
 const pavilion=new THREE.Group();pavilion.position.set(0,0,-20);pavilion.scale.setScalar(.9);scene.add(pavilion);
 const stoneMat=new THREE.MeshStandardMaterial({color:0x93a89b,roughness:.85});
 const pillarMat=new THREE.MeshStandardMaterial({color:0xf3ead9,roughness:.55});
-const woodMat=new THREE.MeshStandardMaterial({color:0xa87f6d,roughness:.7});
+const woodMat=new THREE.MeshStandardMaterial({color:0xd9cfc2,roughness:.7});
 const roofMat=new THREE.MeshStandardMaterial({color:0x6f8f83,roughness:.6,flatShading:true});
 const roofMat2=new THREE.MeshStandardMaterial({color:0x84a495,roughness:.6,flatShading:true});
 const goldMat=new THREE.MeshStandardMaterial({color:0xe6c98a,roughness:.35,emissive:new THREE.Color(0xc9a45c),emissiveIntensity:.25});
@@ -347,7 +347,7 @@ function makeLabel(text){
  sp.scale.set(.72,.21,1);sp.renderOrder=10;sp.raycast=()=>{};return sp;
 }
 const interior=new THREE.Group();pavilion.add(interior);
-const tableMat=new THREE.MeshStandardMaterial({color:0x8a6a55,roughness:.65});
+const tableMat=new THREE.MeshStandardMaterial({color:0xe3ddd2,roughness:.8});
 function addIn(geo,mat,x,y,z,parent){const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);(parent||interior).add(m);return m}
 addIn(new THREE.BoxGeometry(3.1,.12,1.15),tableMat,0,.92,-.55);
 for(const dx of[-1.5,1.5])for(const dz of[-.68,.18])addIn(new THREE.BoxGeometry(.1,.9,.1),tableMat,dx,.46,dz);
