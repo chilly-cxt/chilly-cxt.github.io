@@ -1,0 +1,2115 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>议程与框定实验室 · AGENDA &amp; FRAMING PLAYGROUND</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            void: '#f7f2ea',
+            surface: '#f2ebe1',
+            panel: '#f3ece3',
+            ink: '#2e2a26',
+            muted: '#8c8378',
+            line: 'rgba(58,51,44,0.10)',
+            rosePulse: '#b8756a',
+            cyanBeam: '#6f8ea6',
+            amberFrame: '#b08a4f',
+            violetField: '#9583a8',
+            mintLogic: '#7f9473'
+          },
+          fontFamily: {
+            sans: ['"Inter"', '"PingFang SC"', '"Noto Sans SC"', 'system-ui', 'sans-serif'],
+            mono: ['ui-monospace', '"SFMono-Regular"', 'Menlo', 'Monaco', 'Consolas', 'monospace']
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    html {
+      scroll-behavior: smooth;
+    }
+    section[id] {
+      scroll-margin-top: 84px;
+    }
+    body {
+      margin: 0;
+      background-color: #f7f2ea;
+      color: #2e2a26;
+      background-image:
+        radial-gradient(circle at 12% 4%, rgba(184, 117, 106, 0.14), transparent 34%),
+        radial-gradient(circle at 88% 10%, rgba(111, 142, 166, 0.13), transparent 36%),
+        radial-gradient(circle at 50% 100%, rgba(127, 148, 115, 0.12), transparent 44%);
+      background-attachment: fixed;
+      overflow-x: hidden;
+    }
+    h1, h2 {
+      font-family: "Iowan Old Style", "Palatino Linotype", "Songti SC", "Noto Serif SC", Georgia, serif;
+      letter-spacing: -0.01em;
+    }
+    ::selection {
+      background: rgba(184, 117, 106, 0.26);
+    }
+    .glass-card {
+      background: rgba(255, 255, 255, 0.68);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(58, 51, 44, 0.08);
+      border-radius: 24px;
+      box-shadow: 0 26px 60px -42px rgba(94, 74, 60, 0.55), 0 2px 10px rgba(94, 74, 60, 0.04);
+    }
+    .sub-card {
+      background: rgba(255, 255, 255, 0.55);
+      border: 1px solid rgba(58, 51, 44, 0.07);
+      border-radius: 16px;
+    }
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 6px;
+      border-radius: 999px;
+      background: rgba(58, 51, 44, 0.12);
+      outline: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #fffdf9;
+      border: 2px solid #6f8ea6;
+      cursor: pointer;
+      box-shadow: 0 2px 8px rgba(111, 142, 166, 0.45);
+      transition: transform 0.15s ease;
+    }
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.15);
+    }
+    .slot-dropzone.drag-over {
+      border-color: #6f8ea6;
+      background: rgba(111, 142, 166, 0.14);
+      transform: translateY(-1px);
+    }
+    .chip-btn {
+      transition: transform 0.14s ease, border-color 0.14s ease, background-color 0.14s ease;
+    }
+    .chip-btn:hover {
+      transform: translateY(-1px);
+    }
+    .chip-btn:active {
+      transform: scale(0.97);
+    }
+    /* 术语提示：虚线下划线 + 悬停气泡 */
+    .term {
+      position: relative;
+      border-bottom: 1px dashed rgba(46, 42, 38, 0.35);
+      cursor: help;
+    }
+    .term::after {
+      content: attr(data-tip);
+      position: absolute;
+      left: 50%;
+      bottom: calc(100% + 9px);
+      transform: translate(-50%, 4px);
+      width: max-content;
+      max-width: 250px;
+      padding: 8px 10px;
+      background: #fffdf9;
+      color: #2e2a26;
+      border: 1px solid rgba(58, 51, 44, 0.10);
+      border-radius: 12px;
+      box-shadow: 0 14px 34px -16px rgba(94, 74, 60, 0.45);
+      font-family: "Inter", "PingFang SC", "Noto Sans SC", system-ui, sans-serif;
+      font-size: 11px;
+      font-weight: 400;
+      line-height: 1.6;
+      text-align: left;
+      white-space: normal;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.18s ease, transform 0.18s ease;
+      z-index: 60;
+    }
+    .term:hover::after,
+    .term:focus::after {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+    /* 三步上手卡片 */
+    .guide-step {
+      transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+    }
+    .guide-step:hover {
+      transform: translateY(-2px);
+      border-color: rgba(111, 142, 166, 0.45);
+      box-shadow: 0 14px 26px -20px rgba(94, 74, 60, 0.5);
+    }
+    /* 成就徽章 */
+    .ach-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(58, 51, 44, 0.10);
+      background: rgba(255, 255, 255, 0.45);
+      color: #8c8378;
+      font-size: 11px;
+      line-height: 1;
+      filter: grayscale(1);
+      opacity: 0.62;
+      transition: all 0.28s ease;
+    }
+    .ach-badge.is-on {
+      filter: none;
+      opacity: 1;
+      color: #2e2a26;
+      background: rgba(255, 253, 249, 0.95);
+      border-color: rgba(176, 138, 79, 0.45);
+      box-shadow: 0 6px 16px -10px rgba(94, 74, 60, 0.55);
+      animation: ach-pop 0.45s ease;
+    }
+    @keyframes ach-pop {
+      0% { transform: scale(0.82); }
+      55% { transform: scale(1.1); }
+      100% { transform: scale(1); }
+    }
+    /* 成就彩带 */
+    #confetti-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 80;
+      overflow: hidden;
+    }
+    .confetti {
+      position: absolute;
+      width: 8px;
+      height: 8px;
+      border-radius: 2px;
+      animation: confetti-fall 1s ease-out forwards;
+    }
+    @keyframes confetti-fall {
+      0% { transform: translate(0, 0) rotate(0deg); opacity: 1; }
+      100% { transform: translate(var(--dx), var(--dy)) rotate(var(--rot)); opacity: 0; }
+    }
+    /* 轻提示 */
+    #toast {
+      position: fixed;
+      left: 50%;
+      bottom: 28px;
+      transform: translate(-50%, 12px);
+      z-index: 90;
+      padding: 10px 16px;
+      border-radius: 999px;
+      background: rgba(46, 42, 38, 0.92);
+      color: #fffdf9;
+      font-size: 12px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+    #toast.show {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+    @media (max-width: 640px) {
+      .term::after {
+        left: 0;
+        transform: translate(0, 4px);
+      }
+      .term:hover::after,
+      .term:focus::after {
+        transform: translate(0, 0);
+      }
+    }
+    /* 细滚动条 */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: rgba(247, 242, 234, 0.9);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(58, 51, 44, 0.18);
+      border-radius: 999px;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- 顶部导航栏 -->
+  <header class="sticky top-0 z-40 border-b border-line bg-void/85 backdrop-blur-xl">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-violetField via-cyanBeam to-rosePulse p-[1px] shrink-0">
+          <div class="w-full h-full rounded-[11px] bg-void flex items-center justify-center font-mono text-xs font-bold text-cyanBeam">
+            A&amp;F
+          </div>
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2 flex-wrap">
+            <h1 class="text-sm sm:text-base font-extrabold tracking-tight text-ink truncate">
+              议程与框定实验室 · AGENDA &amp; FRAMING PLAYGROUND
+            </h1>
+            <span class="hidden md:inline-block font-mono text-[11px] px-2 py-0.5 rounded-full bg-[#2e2a26]/5 border border-line text-muted">
+              MASS COMM LAB
+            </span>
+          </div>
+          <p class="text-[11px] sm:text-xs text-muted truncate">
+            拖拽引力场、拼装新闻标题、推演舆论博弈——用指尖拆解媒介如何塑造关注与意义
+          </p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 sm:gap-3 flex-wrap">
+        <a href="#sec-gravity" class="px-3 py-1.5 rounded-xl text-xs font-medium text-muted hover:text-ink hover:bg-[#2e2a26]/5 border border-transparent hover:border-line transition">
+          01 引力沙盒
+        </a>
+        <a href="#sec-framing" class="px-3 py-1.5 rounded-xl text-xs font-medium text-muted hover:text-ink hover:bg-[#2e2a26]/5 border border-transparent hover:border-line transition">
+          02 框定拼装
+        </a>
+        <a href="#sec-tugofwar" class="px-3 py-1.5 rounded-xl text-xs font-medium text-muted hover:text-ink hover:bg-[#2e2a26]/5 border border-transparent hover:border-line transition">
+          03 舆论拉锯
+        </a>
+        <button
+          id="mute-btn"
+          type="button"
+          onclick="toggleMute()"
+          aria-pressed="false"
+          class="px-3 py-1.5 rounded-xl text-xs font-mono font-semibold bg-[#2e2a26]/5 hover:bg-[#2e2a26]/10 text-ink border border-line transition flex items-center gap-1.5"
+        >
+          <span id="mute-icon">🔊</span>
+          <span id="mute-label">音效：开</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-7 space-y-12">
+
+    <!-- 导语概览条 -->
+    <section class="glass-card p-5 sm:p-7">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+        <div class="lg:col-span-8 space-y-2.5">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-cyanBeam/10 border border-cyanBeam/25 text-cyanBeam font-mono text-xs">
+            <span>AGENDA-SETTING × FRAMING THEORY</span>
+          </div>
+          <h2 class="text-xl sm:text-3xl font-black tracking-tight text-ink leading-tight">
+            媒介不一定决定你怎么想，但会强烈影响“你想什么”与“从哪看”
+          </h2>
+          <p class="text-xs sm:text-sm text-muted leading-relaxed max-w-3xl">
+            <strong class="text-ink"><span class="term" tabindex="0" data-tip="媒体反复报道某些议题，会让公众觉得它们更重要。">议程设置（Agenda-Setting）</span></strong>关注版面、热搜与算法分配给哪些议题注意力；
+            <strong class="text-ink"><span class="term" tabindex="0" data-tip="同一件事实，用不同词汇和归因方式讲，会让人得出不同结论。">框定效应（Framing）</span></strong>关注同一事实经由词汇选择、归因与情绪强调后被赋予何种意义。
+            下面三个互动模块全部采用生活化场景，你可以直接拖拽、点击拼装并参与三回合舆论对抗。
+          </p>
+        </div>
+        <div class="lg:col-span-4 grid grid-cols-2 gap-3 font-mono">
+          <div class="sub-card p-3.5">
+            <div class="text-[11px] text-muted">核心概念 01</div>
+            <div class="text-sm font-bold text-violetField mt-0.5"><span class="term" tabindex="0" data-tip="拟态环境：媒体构建的“二手现实”；显著性：一个议题被感知为重要的程度。">拟态环境与显著性</span></div>
+            <div class="text-[11px] text-muted mt-1">热度 ≠ 客观重要性</div>
+          </div>
+          <div class="sub-card p-3.5">
+            <div class="text-[11px] text-muted">核心概念 02</div>
+            <div class="text-[11px] text-amberFrame mt-0.5 font-bold"><span class="term" tabindex="0" data-tip="定义问题、诊断原因、道德判断、提出对策——四个问题决定一条新闻的立场。">Entman 框定四功能</span></div>
+            <div class="text-[11px] text-muted mt-1">定题 · 归因 · 评价 · 对策</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="mt-5 pt-4 border-t border-line space-y-3">
+        <div class="flex items-center justify-between gap-2 flex-wrap">
+          <span class="font-mono text-[11px] text-muted tracking-wider">HOW TO PLAY · 三步上手</span>
+          <span class="font-mono text-[11px] text-muted">成就 <strong id="ach-count" class="text-amberFrame">0</strong> / 4</span>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <a href="#sec-gravity" class="guide-step sub-card p-3.5 flex items-start gap-3">
+            <span class="w-7 h-7 shrink-0 rounded-full bg-violetField/15 text-violetField font-mono text-xs font-bold flex items-center justify-center">01</span>
+            <span class="min-w-0">
+              <span class="block text-xs font-bold text-ink">拖一拖 · 看注意力流向</span>
+              <span class="block text-[11px] text-muted mt-0.5 leading-relaxed">拖动议题节点，观察注意力被谁吸走。</span>
+            </span>
+          </a>
+          <a href="#sec-framing" class="guide-step sub-card p-3.5 flex items-start gap-3">
+            <span class="w-7 h-7 shrink-0 rounded-full bg-amberFrame/15 text-amberFrame font-mono text-xs font-bold flex items-center justify-center">02</span>
+            <span class="min-w-0">
+              <span class="block text-xs font-bold text-ink">拼一拼 · 造一条标题</span>
+              <span class="block text-[11px] text-muted mt-0.5 leading-relaxed">同一件事，换种说法就是另一条新闻。</span>
+            </span>
+          </a>
+          <a href="#sec-tugofwar" class="guide-step sub-card p-3.5 flex items-start gap-3">
+            <span class="w-7 h-7 shrink-0 rounded-full bg-mintLogic/15 text-mintLogic font-mono text-xs font-bold flex items-center justify-center">03</span>
+            <span class="min-w-0">
+              <span class="block text-xs font-bold text-ink">打一局 · 赢下舆论</span>
+              <span class="block text-[11px] text-muted mt-0.5 leading-relaxed">推流量 + 选角度，三回合见分晓。</span>
+            </span>
+          </a>
+        </div>
+        <div id="achievement-bar" class="flex flex-wrap gap-2"></div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- 模块 1：交互式注意力与引力实验室（议程设置） -->
+    <!-- ===================================================================== -->
+    <section id="sec-gravity" class="space-y-5">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+        <div>
+          <span class="font-mono text-xs text-violetField uppercase tracking-wider">Module 01 · Agenda-Setting Sandbox</span>
+          <h2 class="text-xl sm:text-2xl font-extrabold text-ink mt-0.5">
+            注意力与引力实验室（可拖拽节点）
+          </h2>
+        </div>
+        <p class="text-xs text-muted">
+          按住或触摸画布中的彩色议题节点直接拖拽；发射异议粒子或触发“24h 推送脉冲”观察注意力迁移。
+        </p>
+      </div>
+
+      <div class="flex items-start gap-2.5 rounded-2xl border border-violetField/25 bg-violetField/10 px-4 py-3">
+        <span class="text-sm leading-none mt-0.5">💡</span>
+        <p class="text-xs text-ink leading-relaxed"><strong>人话版：</strong>媒体把镜头对准谁，谁就显得更重要。拖动节点或点“24h 推送脉冲”，看看注意力是怎么被“吸”过去的。</p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        <!-- 左：物理画布 -->
+        <div class="lg:col-span-7 glass-card p-4 sm:p-5 space-y-3.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2 text-xs font-mono text-muted">
+              <span class="w-2 h-2 rounded-full bg-cyanBeam animate-pulse"></span>
+              <span>PHYSICS POOL · 拖拽节点改变引力中心</span>
+            </div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <button
+                type="button"
+                onclick="shootDissentBurst()"
+                class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-rosePulse/15 hover:bg-rosePulse/25 text-rosePulse border border-rosePulse/35 transition chip-btn"
+              >
+                ⚡ 发射异议粒子 (+24)
+              </button>
+              <button
+                type="button"
+                onclick="trigger24hPush()"
+                class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-cyanBeam/15 hover:bg-cyanBeam/25 text-cyanBeam border border-cyanBeam/35 transition chip-btn"
+              >
+                🌊 24h 推送脉冲
+              </button>
+              <button
+                type="button"
+                onclick="resetGravityPool()"
+                class="px-2.5 py-1.5 rounded-xl text-xs font-mono text-muted hover:text-ink bg-[#2e2a26]/5 hover:bg-[#2e2a26]/10 border border-line transition chip-btn"
+              >
+                重置
+              </button>
+            </div>
+          </div>
+
+          <div class="relative w-full h-[360px] sm:h-[420px] rounded-2xl overflow-hidden bg-[#fbf8f3] border border-line select-none">
+            <canvas id="gravity-canvas" class="w-full h-full block touch-none cursor-grab active:cursor-grabbing"></canvas>
+            <!-- 左上角图例 -->
+            <div class="pointer-events-none absolute top-3 left-3 flex flex-wrap gap-2 text-[11px] font-mono bg-void/80 backdrop-blur px-3 py-1.5 rounded-xl border border-line">
+              <span class="flex items-center gap-1.5 text-ink"><i class="w-2 h-2 rounded-full bg-cyanBeam inline-block"></i>注意粒子</span>
+              <span class="flex items-center gap-1.5 text-rosePulse"><i class="w-2 h-2 rounded-full bg-rosePulse inline-block"></i>异议/噪音粒子</span>
+            </div>
+            <!-- 脉冲提示徽章 -->
+            <div id="pulse-toast" class="pointer-events-none opacity-0 transition-opacity duration-300 absolute top-3 right-3 px-3 py-1 rounded-full bg-cyanBeam/20 border border-cyanBeam/40 text-cyanBeam font-mono text-[11px]">
+              24h FEED PULSE ACTIVE
+            </div>
+          </div>
+
+          <!-- 实时注意力占比与拟态环境失真度 -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+            <div class="sub-card p-3.5 space-y-2">
+              <div class="flex items-center justify-between text-xs">
+                <span class="text-muted font-mono">拟态环境失真度 (Distortion)</span>
+                <span id="distortion-score" class="font-mono font-bold text-amberFrame">42%</span>
+              </div>
+              <div class="w-full h-2 rounded-full bg-[#2e2a26]/10 overflow-hidden">
+                <div id="distortion-bar" class="h-full bg-gradient-to-r from-mintLogic via-amberFrame to-rosePulse transition-all duration-300" style="width: 42%"></div>
+              </div>
+              <p id="distortion-note" class="text-[11px] text-muted leading-snug">
+                算法集中度适中，长尾议题仍有一定可见度。
+              </p>
+            </div>
+
+            <div class="sub-card p-3.5 space-y-1.5">
+              <div class="flex items-center justify-between text-xs font-mono">
+                <span class="text-muted">实时注意力份额 (Attention Share)</span>
+                <span id="dissent-count-label" class="text-rosePulse">异议粒子: 24</span>
+              </div>
+              <div id="attention-leader" class="text-[11px] font-semibold text-ink pt-0.5">👑 当前最抢镜：—</div>
+              <div id="share-bars" class="space-y-1.5 pt-0.5"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 右：议题权重与算法参数台 -->
+        <div class="lg:col-span-5 glass-card p-4 sm:p-5 space-y-4">
+          <div class="flex items-center justify-between border-b border-line pb-3">
+            <h3 class="text-sm font-bold text-ink font-mono">议题引力与算法参数</h3>
+            <span class="text-[11px] font-mono text-muted">4 TOPICS</span>
+          </div>
+
+          <div id="node-sliders" class="space-y-3"></div>
+
+          <div class="sub-card p-3.5 space-y-3 border-t border-line">
+            <div class="space-y-1.5">
+              <div class="flex justify-between text-xs">
+                <span class="font-medium text-ink">算法放大系数（<span class="term" tabindex="0" data-tip="强者愈强：已经热门的内容会获得更多推荐。">马太效应</span>）</span>
+                <span id="algo-amp-val" class="font-mono text-cyanBeam font-bold">1.4x</span>
+              </div>
+              <input id="algo-amp-slider" type="range" min="0.5" max="2.5" step="0.1" value="1.4" oninput="updateAlgoParams()" />
+              <div class="flex justify-between text-[10px] font-mono text-muted">
+                <span>0.5x 平缓分发</span>
+                <span>2.5x 强力推流</span>
+              </div>
+            </div>
+
+            <div class="space-y-1.5">
+              <div class="flex justify-between text-xs">
+                <span class="font-medium text-ink">信息噪音 / 扰动强度</span>
+                <span id="noise-level-val" class="font-mono text-violetField font-bold">35%</span>
+              </div>
+              <input id="noise-level-slider" type="range" min="5" max="95" step="5" value="35" oninput="updateAlgoParams()" />
+              <div class="flex justify-between text-[10px] font-mono text-muted">
+                <span>5% 低扰动</span>
+                <span>95% 高噪音</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="sub-card p-3.5 text-xs text-muted leading-relaxed">
+            <strong class="text-ink">理论观察：</strong>当某条热搜权重飙升且算法放大拉高时，原本分散的注意力会被迅速吸向单一中心；而你发射的<span class="text-rosePulse font-semibold">异议粒子</span>若缺乏足够引力锚点，很容易在信息流中耗散或被卷入主流漩涡。
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- 模块 2：框定标题拼装台与棱镜分析器（框定理论） -->
+    <!-- ===================================================================== -->
+    <section id="sec-framing" class="space-y-5">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+        <div>
+          <span class="font-mono text-xs text-amberFrame uppercase tracking-wider">Module 02 · Framing Headline Assembler</span>
+          <h2 class="text-xl sm:text-2xl font-extrabold text-ink mt-0.5">
+            框定标题拼装台与四维棱镜
+          </h2>
+        </div>
+        <p class="text-xs text-muted">
+          选择生活场景，点击或拖拽下方四类词块填入 4 个卡槽，实时查看框定倾向、Entman 四功能与模拟评论区。
+        </p>
+      </div>
+
+      <div class="flex items-start gap-2.5 rounded-2xl border border-amberFrame/25 bg-amberFrame/10 px-4 py-3">
+        <span class="text-sm leading-none mt-0.5">💡</span>
+        <p class="text-xs text-ink leading-relaxed"><strong>人话版：</strong>同一件事实，换个词就是另一种故事。你选的词，会悄悄决定读者觉得“谁可怜、谁有错、该怎么办”。</p>
+      </div>
+
+      <!-- 场景切换器 -->
+      <div class="flex flex-wrap gap-2.5" id="scenario-tabs"></div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        <!-- 左：拼装卡槽与词块库 -->
+        <div class="lg:col-span-7 glass-card p-4 sm:p-5 space-y-5">
+          <div class="sub-card p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <div class="text-[11px] font-mono text-muted uppercase">客观事实基准 · RAW FACT</div>
+              <div id="raw-fact-text" class="text-xs sm:text-sm font-semibold text-ink mt-0.5"></div>
+            </div>
+            <button
+              type="button"
+              onclick="randomizeAssembler()"
+              class="px-3 py-1.5 rounded-xl text-xs font-mono font-semibold bg-[#2e2a26]/5 hover:bg-[#2e2a26]/10 text-amberFrame border border-amberFrame/30 transition shrink-0 chip-btn"
+            >
+              🎲 随机拼一版
+            </button>
+          </div>
+
+          <!-- 4 个可拖放槽位 -->
+          <div class="space-y-2.5">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-mono text-muted">标题组装槽位（可点击槽位清空，或直接点选下方词块自动填入）</span>
+              <button
+                type="button"
+                onclick="clearSlots()"
+                class="text-xs font-mono text-muted hover:text-rosePulse transition"
+              >
+                清空槽位
+              </button>
+            </div>
+            <div id="headline-slots" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+          </div>
+
+          <!-- 实时合成标题预览 -->
+          <div class="p-4 rounded-2xl bg-gradient-to-r from-panel via-[#f8f2e9] to-panel border border-cyanBeam/30 space-y-1.5">
+            <div class="flex items-center justify-between text-[11px] font-mono text-cyanBeam">
+              <span>LIVE ASSEMBLED HEADLINE</span>
+              <span id="active-slot-hint" class="text-muted">当前焦点：槽位 1 · 事实锚点</span>
+            </div>
+            <p id="assembled-headline" class="text-base sm:text-lg font-extrabold text-ink leading-snug min-h-[2.25rem]"></p>
+          </div>
+
+          <!-- 四类词块库 -->
+          <div id="word-bank" class="space-y-3.5"></div>
+        </div>
+
+        <!-- 右：框定倾向、Entman 四功能与模拟评论区 -->
+        <div class="lg:col-span-5 space-y-4">
+          <div class="glass-card p-4 sm:p-5 space-y-4">
+            <div class="flex items-center justify-between border-b border-line pb-3">
+              <span class="text-xs font-mono text-muted uppercase">FRAMING PRISM DIAGNOSIS</span>
+              <span id="frame-bias-badge" class="px-2.5 py-1 rounded-full text-xs font-bold font-mono bg-rosePulse/15 text-rosePulse border border-rosePulse/30">
+                受害者悲情
+              </span>
+            </div>
+
+            <!-- 四种框定倾向分布条 -->
+            <div id="frame-scores" class="space-y-2"></div>
+
+            <!-- Entman 框定四功能 -->
+            <div class="sub-card p-3.5 space-y-2.5 text-xs">
+              <div class="font-mono text-[11px] text-amberFrame font-bold uppercase">
+                Entman 框定四功能解析
+              </div>
+              <div>
+                <span class="text-muted font-mono">1. 定义问题：</span>
+                <span id="entman-define" class="text-ink font-medium"></span>
+              </div>
+              <div>
+                <span class="text-muted font-mono">2. 诊断原因：</span>
+                <span id="entman-diagnose" class="text-ink font-medium"></span>
+              </div>
+              <div>
+                <span class="text-muted font-mono">3. 道德判断：</span>
+                <span id="entman-judge" class="text-ink font-medium"></span>
+              </div>
+              <div>
+                <span class="text-muted font-mono">4. 提出方案：</span>
+                <span id="entman-remedy" class="text-ink font-medium"></span>
+              </div>
+            </div>
+          </div>
+
+          <!-- 模拟评论区 -->
+          <div class="glass-card p-4 sm:p-5 space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="text-xs font-mono font-bold text-ink uppercase">
+                模拟评论区 · LIVE REACTION FEED
+              </h3>
+              <span id="comment-mood-tag" class="text-[11px] font-mono text-muted">情绪同步中</span>
+            </div>
+            <div id="simulated-comments" class="space-y-2.5 max-h-[290px] overflow-y-auto pr-1"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- 模块 3：三回合舆论拉锯战小游戏 -->
+    <!-- ===================================================================== -->
+    <section id="sec-tugofwar" class="space-y-5">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+        <div>
+          <span class="font-mono text-xs text-mintLogic uppercase tracking-wider">Module 03 · 3-Round Opinion Tug-of-War</span>
+          <h2 class="text-xl sm:text-2xl font-extrabold text-ink mt-0.5">
+            三回合舆论拉锯战
+          </h2>
+        </div>
+        <p class="text-xs text-muted">
+          扮演舆论操盘手，围绕“校园食堂新规与预制菜争议”，在 3 个回合中与对手框架正面交锋。
+        </p>
+      </div>
+
+      <div class="flex items-start gap-2.5 rounded-2xl border border-mintLogic/25 bg-mintLogic/10 px-4 py-3">
+        <span class="text-sm leading-none mt-0.5">💡</span>
+        <p class="text-xs text-ink leading-relaxed"><strong>人话版：</strong>舆论战里，“说多大声”（议程权重）和“从哪个角度说”（框定角度）缺一不可。选一组组合出招吧。</p>
+      </div>
+
+      <div class="glass-card p-5 sm:p-6 space-y-5">
+        <!-- 顶部状态条 -->
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-line pb-4">
+          <div class="flex items-center gap-3 flex-wrap font-mono text-xs">
+            <span id="game-round-pill" class="px-3 py-1 rounded-full bg-mintLogic/15 text-mintLogic border border-mintLogic/35 font-bold">
+              ROUND 1 / 3
+            </span>
+            <span class="px-3 py-1 rounded-full bg-[#2e2a26]/5 text-ink border border-line">
+              得分：<strong id="game-score">0</strong>
+            </span>
+            <span class="px-3 py-1 rounded-full bg-[#2e2a26]/5 text-amberFrame border border-line">
+              连击：<strong id="game-combo">0</strong>x
+            </span>
+          </div>
+          <button
+            type="button"
+            onclick="restartTugGame()"
+            class="px-3 py-1.5 rounded-xl text-xs font-mono font-semibold bg-[#2e2a26]/5 hover:bg-[#2e2a26]/10 text-ink border border-line transition chip-btn"
+          >
+            ↻ 重新开局
+          </button>
+        </div>
+
+        <!-- 拉锯进度条 -->
+        <div class="space-y-2">
+          <div class="flex justify-between text-xs font-mono">
+            <span class="text-cyanBeam font-bold">你的框架阵营：<span id="player-power-label">50%</span></span>
+            <span class="text-muted">舆论中轴线</span>
+            <span class="text-rosePulse font-bold">对手框架阵营：<span id="rival-power-label">50%</span></span>
+          </div>
+          <div class="relative w-full h-4 rounded-full bg-rosePulse/25 overflow-hidden border border-line">
+            <div id="tug-player-bar" class="h-full bg-gradient-to-r from-cyanBeam to-mintLogic transition-all duration-500" style="width: 50%"></div>
+            <div class="pointer-events-none absolute top-0 bottom-0 left-1/2 w-0.5 bg-ink/80 -translate-x-1/2"></div>
+          </div>
+        </div>
+
+        <!-- 回合决策区 或 结算卡片 -->
+        <div id="game-active-stage" class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+          <div class="lg:col-span-5 sub-card p-4 space-y-3">
+            <div class="text-[11px] font-mono text-cyanBeam uppercase" id="round-phase-label">阶段一 · 舆情态势</div>
+            <h3 id="round-title" class="text-base font-extrabold text-ink"></h3>
+            <p id="round-brief" class="text-xs text-muted leading-relaxed"></p>
+            <div class="p-3 rounded-xl bg-rosePulse/10 border border-rosePulse/25 text-xs space-y-1">
+              <div class="font-mono text-[11px] text-rosePulse font-bold">对手当前打法</div>
+              <p id="round-rival-move" class="text-ink leading-relaxed"></p>
+            </div>
+          </div>
+
+          <div class="lg:col-span-7 space-y-4">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div class="sub-card p-3.5 space-y-2">
+                <label class="block text-xs font-bold text-ink">1. 选择议程权重（版面/推送强度）</label>
+                <div id="agenda-weight-options" class="space-y-2"></div>
+              </div>
+              <div class="sub-card p-3.5 space-y-2">
+                <label class="block text-xs font-bold text-ink">2. 选择框定角度（叙事切口）</label>
+                <div id="framing-angle-options" class="space-y-2"></div>
+              </div>
+            </div>
+
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1">
+              <p id="turn-feedback" class="text-xs text-muted leading-relaxed flex-1">
+                挑选一组“议程权重 + 框定角度”后点击出招，观察对手的反制与拉锯变化。
+              </p>
+              <button
+                id="submit-turn-btn"
+                type="button"
+                onclick="playTurn()"
+                class="px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-gradient-to-r from-cyanBeam to-mintLogic text-ink hover:opacity-95 transition shrink-0 chip-btn shadow-lg shadow-cyanBeam/20"
+              >
+                投放策略并出招 →
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 三回合总结卡片 -->
+        <div id="game-summary-card" class="hidden sub-card p-5 sm:p-6 space-y-4 border-cyanBeam/35">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <div class="font-mono text-xs text-cyanBeam uppercase">3-ROUND WRAP-UP · 博弈复盘</div>
+              <h3 id="summary-title" class="text-xl font-black text-ink mt-0.5"></h3>
+            </div>
+            <div class="font-mono text-right">
+              <div class="text-xs text-muted">最终得分</div>
+              <div id="summary-final-score" class="text-2xl font-black text-mintLogic">0</div>
+              <button
+                type="button"
+                onclick="copyResultCard()"
+                class="mt-2 px-3 py-1.5 rounded-xl text-[11px] font-bold bg-amberFrame/15 text-amberFrame border border-amberFrame/35 hover:bg-amberFrame/25 transition chip-btn"
+              >
+                📋 复制成绩单
+              </button>
+            </div>
+          </div>
+          <p id="summary-analysis" class="text-xs sm:text-sm text-muted leading-relaxed"></p>
+          <div id="summary-log" class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs"></div>
+          <div class="pt-1">
+            <button
+              type="button"
+              onclick="restartTugGame()"
+              class="px-4 py-2 rounded-xl text-xs font-bold bg-cyanBeam text-ink hover:opacity-90 transition chip-btn"
+            >
+              再玩一局，尝试不同框架组合
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="border-t border-line bg-void/80 py-5 mt-8">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs font-mono text-muted">
+      <span>议程与框定实验室 · AGENDA &amp; FRAMING PLAYGROUND</span>
+      <span>麦库姆斯与肖议程设置 · 恩特曼框定功能 · 纯前端交互演示</span>
+    </div>
+  </footer>
+
+  <div id="confetti-layer"></div>
+  <div id="toast"></div>
+
+  <script>
+    // =========================================================================
+    // 0. 合成音效引擎（Web Audio API，支持一键静音，无外部音频依赖）
+    // =========================================================================
+    const SoundFX = (() => {
+      let ctx = null;
+      let muted = false;
+
+      function ensureCtx() {
+        if (muted) return null;
+        if (!ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (!AudioCtx) return null;
+          ctx = new AudioCtx();
+        }
+        if (ctx.state === 'suspended') {
+          ctx.resume().catch(() => {});
+        }
+        return ctx;
+      }
+
+      function tone(freq, duration = 0.08, type = 'sine', gainPeak = 0.05, slideTo = null) {
+        const ac = ensureCtx();
+        if (!ac) return;
+        try {
+          const now = ac.currentTime;
+          const osc = ac.createOscillator();
+          const gain = ac.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, now);
+          if (slideTo) {
+            osc.frequency.exponentialRampToValueAtTime(Math.max(40, slideTo), now + duration);
+          }
+          gain.gain.setValueAtTime(0.0001, now);
+          gain.gain.linearRampToValueAtTime(gainPeak, now + 0.012);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+          osc.connect(gain);
+          gain.connect(ac.destination);
+          osc.start(now);
+          osc.stop(now + duration + 0.01);
+        } catch (_) {
+          // 忽略受限环境音频错误
+        }
+      }
+
+      return {
+        tap() { tone(620, 0.055, 'triangle', 0.04, 760); },
+        snap() { tone(480, 0.08, 'sine', 0.05, 840); },
+        shoot() { tone(920, 0.11, 'sawtooth', 0.035, 280); },
+        pulse() {
+          tone(220, 0.24, 'sine', 0.06, 440);
+          setTimeout(() => tone(330, 0.22, 'triangle', 0.04, 660), 70);
+        },
+        winTurn() {
+          tone(523.25, 0.09, 'triangle', 0.05);
+          setTimeout(() => tone(659.25, 0.12, 'triangle', 0.05), 85);
+        },
+        loseTurn() {
+          tone(310, 0.13, 'sawtooth', 0.035, 195);
+        },
+        isMuted() { return muted; },
+        setMuted(v) {
+          muted = !!v;
+          if (!muted) ensureCtx();
+        }
+      };
+    })();
+
+    function toggleMute() {
+      const next = !SoundFX.isMuted();
+      SoundFX.setMuted(next);
+      const btn = document.getElementById('mute-btn');
+      const icon = document.getElementById('mute-icon');
+      const label = document.getElementById('mute-label');
+      btn.setAttribute('aria-pressed', String(next));
+      icon.textContent = next ? '🔇' : '🔊';
+      label.textContent = next ? '音效：关' : '音效：开';
+      if (!next) SoundFX.tap();
+    }
+
+    // =========================================================================
+    // 0.1 成就系统 / 轻提示 / 彩带（趣味化反馈）
+    // =========================================================================
+    const ACHIEVEMENTS = [
+      { key: 'drag', icon: '🧲', label: '引力初体验', hint: '拖动一次议题节点' },
+      { key: 'push', icon: '🌊', label: '推流玩家', hint: '触发一次 24h 推送脉冲' },
+      { key: 'headline', icon: '✍️', label: '标题设计师', hint: '手动点选一枚词块' },
+      { key: 'champion', icon: '🏆', label: '舆论操盘手', hint: '完成三回合拉锯战' }
+    ];
+    const unlockedAchievements = new Set();
+    let toastTimer = null;
+
+    function renderAchievements() {
+      const bar = document.getElementById('achievement-bar');
+      if (!bar) return;
+      bar.innerHTML = ACHIEVEMENTS.map(a => {
+        const on = unlockedAchievements.has(a.key);
+        return `<span class="ach-badge ${on ? 'is-on' : ''}" title="${a.hint}"><span>${on ? a.icon : '🔒'}</span>${a.label}</span>`;
+      }).join('');
+      const cnt = document.getElementById('ach-count');
+      if (cnt) cnt.textContent = unlockedAchievements.size;
+    }
+
+    function unlockAchievement(key) {
+      if (unlockedAchievements.has(key)) return;
+      unlockedAchievements.add(key);
+      renderAchievements();
+      burstConfetti();
+      const meta = ACHIEVEMENTS.find(a => a.key === key);
+      if (meta) showToast(`成就解锁 · ${meta.label}`);
+      SoundFX.snap();
+    }
+
+    function burstConfetti() {
+      const layer = document.getElementById('confetti-layer');
+      if (!layer) return;
+      const bar = document.getElementById('achievement-bar');
+      const rect = bar ? bar.getBoundingClientRect() : { left: window.innerWidth / 2, top: 160, width: 0, height: 0 };
+      let cx = rect.left + rect.width / 2;
+      let cy = rect.top + rect.height / 2;
+      if (cy < 60 || cy > window.innerHeight - 60) {
+        cx = window.innerWidth / 2;
+        cy = window.innerHeight * 0.3;
+      }
+      cx = Math.min(window.innerWidth - 60, Math.max(60, cx));
+      const colors = ['#b8756a', '#6f8ea6', '#b08a4f', '#9583a8', '#7f9473'];
+      for (let i = 0; i < 20; i++) {
+        const el = document.createElement('i');
+        el.className = 'confetti';
+        el.style.left = `${cx + (Math.random() - 0.5) * 120}px`;
+        el.style.top = `${cy}px`;
+        el.style.background = colors[i % colors.length];
+        el.style.setProperty('--dx', `${(Math.random() - 0.5) * 320}px`);
+        el.style.setProperty('--dy', `${80 + Math.random() * 220}px`);
+        el.style.setProperty('--rot', `${Math.random() * 720 - 360}deg`);
+        el.style.animationDelay = `${Math.random() * 0.12}s`;
+        layer.appendChild(el);
+        setTimeout(() => el.remove(), 1500);
+      }
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      if (!toast) return;
+      toast.textContent = msg;
+      toast.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.remove('show'), 1800);
+    }
+
+    function copyResultCard() {
+      const pct = Math.round(tugState.playerShare);
+      const title = pct >= 58 ? '舆论操盘手' : pct >= 46 ? '势均力敌的对话者' : '逆风观察者';
+      const text = `我在《议程与框定实验室》三回合舆论拉锯战中拿下 ${tugState.score} 分（舆论控制力 ${pct}%），获得称号「${title}」。来试试你的议程设置与框定功力：https://chilly-cxt.github.io/agenda-framing-playground/`;
+      const done = () => showToast('成绩单已复制，去粘贴分享吧');
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(text).then(done).catch(() => fallbackCopy(text, done));
+      } else {
+        fallbackCopy(text, done);
+      }
+    }
+
+    function fallbackCopy(text, done) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        done();
+      } catch (_) {
+        showToast('复制失败，请手动选择文本');
+      }
+      ta.remove();
+    }
+
+    // =========================================================================
+    // 1. 注意力与引力实验室（议程设置 Canvas 物理池）
+    // =========================================================================
+    const gravityState = {
+      nodes: [
+        { id: 'takeout', name: '深夜外卖涨价', color: '#6f8ea6', weight: 68, nx: 0.24, ny: 0.28, x: 160, y: 110, r: 22 },
+        { id: 'ai_layoff', name: '职场AI裁员热搜', color: '#9583a8', weight: 82, nx: 0.74, ny: 0.26, x: 460, y: 105, r: 24 },
+        { id: 'celeb_gossip', name: '明星恋情瓜', color: '#b08a4f', weight: 52, nx: 0.28, ny: 0.74, x: 180, y: 290, r: 20 },
+        { id: 'canteen_rule', name: '校园食堂新规', color: '#7f9473', weight: 36, nx: 0.72, ny: 0.72, x: 450, y: 285, r: 18 }
+      ],
+      algoAmp: 1.4,
+      noiseLevel: 35,
+      particles: [],
+      draggingNodeId: null,
+      pointerPos: { x: 0, y: 0 },
+      pulseTimer: 0
+    };
+
+    const gCanvas = document.getElementById('gravity-canvas');
+    const gCtx = gCanvas.getContext('2d');
+
+    function buildGravityControls() {
+      const wrap = document.getElementById('node-sliders');
+      wrap.innerHTML = gravityState.nodes.map((n, idx) => `
+        <div class="sub-card p-3 space-y-1.5">
+          <div class="flex items-center justify-between text-xs">
+            <span class="font-bold flex items-center gap-2 text-ink">
+              <span class="w-2.5 h-2.5 rounded-full inline-block" style="background:${n.color}"></span>
+              ${n.name}
+            </span>
+            <span id="node-val-${idx}" class="font-mono font-bold" style="color:${n.color}">${n.weight}</span>
+          </div>
+          <input
+            type="range"
+            min="5"
+            max="100"
+            step="1"
+            value="${n.weight}"
+            oninput="setNodeWeight(${idx}, this.value)"
+          />
+        </div>
+      `).join('');
+    }
+
+    function setNodeWeight(idx, val) {
+      const num = Number(val);
+      gravityState.nodes[idx].weight = num;
+      document.getElementById(`node-val-${idx}`).textContent = num;
+      SoundFX.tap();
+      updateGravityMetrics();
+    }
+
+    function updateAlgoParams() {
+      gravityState.algoAmp = Number(document.getElementById('algo-amp-slider').value);
+      gravityState.noiseLevel = Number(document.getElementById('noise-level-slider').value);
+      document.getElementById('algo-amp-val').textContent = `${gravityState.algoAmp.toFixed(1)}x`;
+      document.getElementById('noise-level-val').textContent = `${gravityState.noiseLevel}%`;
+      SoundFX.tap();
+      updateGravityMetrics();
+    }
+
+    function seedGravityParticles(totalAttention = 220, totalDissent = 24) {
+      const w = gCanvas.clientWidth || 640;
+      const h = gCanvas.clientHeight || 400;
+      gravityState.particles = [];
+
+      for (let i = 0; i < totalAttention; i++) {
+        gravityState.particles.push({
+          x: Math.random() * w,
+          y: Math.random() * h,
+          vx: (Math.random() - 0.5) * 1.4,
+          vy: (Math.random() - 0.5) * 1.4,
+          r: 2.1 + Math.random() * 1.4,
+          dissent: false,
+          aff: i % gravityState.nodes.length
+        });
+      }
+      for (let i = 0; i < totalDissent; i++) {
+        gravityState.particles.push({
+          x: Math.random() * w,
+          y: Math.random() * h,
+          vx: (Math.random() - 0.5) * 3.2,
+          vy: (Math.random() - 0.5) * 3.2,
+          r: 2.8,
+          dissent: true,
+          aff: i % gravityState.nodes.length
+        });
+      }
+    }
+
+    function shootDissentBurst() {
+      SoundFX.shoot();
+      const w = gCanvas.clientWidth || 640;
+      const h = gCanvas.clientHeight || 400;
+      // 从画布边缘向中心发射异议粒子
+      for (let i = 0; i < 24; i++) {
+        const edge = i % 4;
+        let sx = Math.random() * w;
+        let sy = Math.random() * h;
+        if (edge === 0) { sx = 8; sy = h * (0.2 + Math.random() * 0.6); }
+        if (edge === 1) { sx = w - 8; sy = h * (0.2 + Math.random() * 0.6); }
+        if (edge === 2) { sx = w * (0.2 + Math.random() * 0.6); sy = 8; }
+        if (edge === 3) { sx = w * (0.2 + Math.random() * 0.6); sy = h - 8; }
+
+        const angle = Math.atan2(h * 0.5 - sy, w * 0.5 - sx) + (Math.random() - 0.5) * 0.7;
+        const speed = 3.2 + Math.random() * 2.4;
+        gravityState.particles.push({
+          x: sx,
+          y: sy,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed,
+          r: 2.9,
+          dissent: true,
+          aff: i % gravityState.nodes.length
+        });
+      }
+      // 控制总粒子上限保持流畅
+      if (gravityState.particles.length > 420) {
+        gravityState.particles.splice(0, gravityState.particles.length - 420);
+      }
+      updateGravityMetrics();
+    }
+
+    function trigger24hPush() {
+      SoundFX.pulse();
+      unlockAchievement('push');
+      gravityState.pulseTimer = 75;
+      const toast = document.getElementById('pulse-toast');
+      toast.classList.remove('opacity-0');
+      toast.classList.add('opacity-100');
+
+      const w = gCanvas.clientWidth || 640;
+      const h = gCanvas.clientHeight || 400;
+      const weights = gravityState.nodes.map(n => Math.pow(n.weight, gravityState.algoAmp));
+      const sumW = weights.reduce((a, b) => a + b, 0) || 1;
+
+      // 脉冲将粒子推向高权重议题周围形成环流
+      gravityState.particles.forEach((p, idx) => {
+        let rPick = Math.random() * sumW;
+        let chosen = 0;
+        for (let i = 0; i < weights.length; i++) {
+          rPick -= weights[i];
+          if (rPick <= 0) { chosen = i; break; }
+        }
+        p.aff = chosen;
+        const target = gravityState.nodes[chosen];
+        const dx = target.x - p.x;
+        const dy = target.y - p.y;
+        const dist = Math.hypot(dx, dy) || 1;
+        // 切向 + 向心脉冲
+        const tx = -dy / dist;
+        const ty = dx / dist;
+        const pull = (target.weight / 55) * 3.6;
+        p.vx += (dx / dist) * pull + tx * 2.4 + ((idx % 2 === 0 ? 1 : -1) * 0.8);
+        p.vy += (dy / dist) * pull + ty * 2.4;
+      });
+
+      setTimeout(() => {
+        toast.classList.remove('opacity-100');
+        toast.classList.add('opacity-0');
+      }, 1400);
+      updateGravityMetrics();
+    }
+
+    function resetGravityPool() {
+      SoundFX.tap();
+      const defaults = [68, 82, 52, 36];
+      const normCoords = [
+        [0.24, 0.28],
+        [0.74, 0.26],
+        [0.28, 0.74],
+        [0.72, 0.72]
+      ];
+      const w = gCanvas.clientWidth || 640;
+      const h = gCanvas.clientHeight || 400;
+
+      gravityState.nodes.forEach((n, i) => {
+        n.weight = defaults[i];
+        n.nx = normCoords[i][0];
+        n.ny = normCoords[i][1];
+        n.x = w * n.nx;
+        n.y = h * n.ny;
+        const slider = document.querySelector(`#node-sliders input:nth-of-type(1)`);
+        if (slider) {
+          const allSliders = document.querySelectorAll('#node-sliders input[type="range"]');
+          if (allSliders[i]) allSliders[i].value = defaults[i];
+        }
+        document.getElementById(`node-val-${i}`).textContent = defaults[i];
+      });
+
+      gravityState.algoAmp = 1.4;
+      gravityState.noiseLevel = 35;
+      document.getElementById('algo-amp-slider').value = 1.4;
+      document.getElementById('noise-level-slider').value = 35;
+      document.getElementById('algo-amp-val').textContent = '1.4x';
+      document.getElementById('noise-level-val').textContent = '35%';
+
+      seedGravityParticles(220, 24);
+      updateGravityMetrics();
+    }
+
+    function resizeGravityCanvas() {
+      const rect = gCanvas.getBoundingClientRect();
+      const w = Math.max(280, rect.width);
+      const h = Math.max(260, rect.height);
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+      if (gCanvas.width !== Math.round(w * dpr) || gCanvas.height !== Math.round(h * dpr)) {
+        gCanvas.width = Math.round(w * dpr);
+        gCanvas.height = Math.round(h * dpr);
+      }
+      gCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      gravityState.nodes.forEach(n => {
+        n.x = Math.min(w - 28, Math.max(28, n.nx * w));
+        n.y = Math.min(h - 28, Math.max(28, n.ny * h));
+      });
+    }
+
+    function getCanvasPointerPos(e) {
+      const rect = gCanvas.getBoundingClientRect();
+      return {
+        x: e.clientX - rect.left,
+        y: e.clientY - rect.top
+      };
+    }
+
+    gCanvas.addEventListener('pointerdown', (e) => {
+      const pos = getCanvasPointerPos(e);
+      gravityState.pointerPos = pos;
+      for (let i = gravityState.nodes.length - 1; i >= 0; i--) {
+        const n = gravityState.nodes[i];
+        if (Math.hypot(pos.x - n.x, pos.y - n.y) <= n.r + 14) {
+          gravityState.draggingNodeId = n.id;
+          unlockAchievement('drag');
+          gCanvas.setPointerCapture(e.pointerId);
+          SoundFX.snap();
+          return;
+        }
+      }
+    });
+
+    gCanvas.addEventListener('pointermove', (e) => {
+      const pos = getCanvasPointerPos(e);
+      gravityState.pointerPos = pos;
+      if (!gravityState.draggingNodeId) return;
+      const w = gCanvas.clientWidth || 640;
+      const h = gCanvas.clientHeight || 400;
+      const node = gravityState.nodes.find(n => n.id === gravityState.draggingNodeId);
+      if (!node) return;
+      node.x = Math.min(w - 24, Math.max(24, pos.x));
+      node.y = Math.min(h - 24, Math.max(24, pos.y));
+      node.nx = node.x / w;
+      node.ny = node.y / h;
+    });
+
+    function releaseNodeDrag(e) {
+      if (gravityState.draggingNodeId) {
+        gravityState.draggingNodeId = null;
+        if (e && e.pointerId && gCanvas.hasPointerCapture(e.pointerId)) {
+          try { gCanvas.releasePointerCapture(e.pointerId); } catch (_) {}
+        }
+        SoundFX.tap();
+      }
+    }
+    gCanvas.addEventListener('pointerup', releaseNodeDrag);
+    gCanvas.addEventListener('pointercancel', releaseNodeDrag);
+
+    function updateGravityMetrics() {
+      const weights = gravityState.nodes.map(n => Math.max(1, n.weight));
+      const ampWeights = weights.map(w => Math.pow(w, gravityState.algoAmp));
+      const sumAmp = ampWeights.reduce((a, b) => a + b, 0) || 1;
+      const shares = ampWeights.map(w => (w / sumAmp) * 100);
+
+      const topIdx = shares.indexOf(Math.max(...shares));
+      const leaderEl = document.getElementById('attention-leader');
+      if (leaderEl) {
+        leaderEl.textContent = `👑 当前最抢镜：${gravityState.nodes[topIdx].name}（${shares[topIdx].toFixed(1)}%）`;
+      }
+
+      // 集中度 HHI 指标（0~1）结合算法放大与噪音计算“拟态环境失真度”
+      const hhi = shares.reduce((acc, s) => acc + Math.pow(s / 100, 2), 0);
+      const normConc = Math.max(0, Math.min(1, (hhi - 0.25) / 0.75));
+      const noiseFactor = gravityState.noiseLevel / 100;
+      const distortion = Math.min(98, Math.max(8, Math.round((normConc * 0.72 + noiseFactor * 0.28) * 100)));
+
+      document.getElementById('distortion-score').textContent = `${distortion}%`;
+      document.getElementById('distortion-bar').style.width = `${distortion}%`;
+
+      const noteEl = document.getElementById('distortion-note');
+      if (distortion >= 72) {
+        noteEl.textContent = '高度集中或高噪音：少数议题吞噬绝大多数关注，拟态环境明显偏离多元现实。';
+      } else if (distortion >= 40) {
+        noteEl.textContent = '中等偏倚：头部议题引力显著，长尾话题需较强推送才能突围。';
+      } else {
+        noteEl.textContent = '相对分散：各议题注意力分布较均衡，长尾声音仍有呼吸空间。';
+      }
+
+      const dissentCount = gravityState.particles.filter(p => p.dissent).length;
+      document.getElementById('dissent-count-label').textContent = `异议粒子: ${dissentCount}`;
+
+      const barsWrap = document.getElementById('share-bars');
+      barsWrap.innerHTML = gravityState.nodes.map((n, i) => {
+        const pct = shares[i].toFixed(1);
+        return `
+          <div class="flex items-center gap-2 text-[11px]">
+            <span class="w-24 truncate text-muted">${n.name}</span>
+            <div class="flex-1 h-1.5 rounded-full bg-[#2e2a26]/10 overflow-hidden">
+              <div class="h-full transition-all duration-200" style="width:${pct}%; background:${n.color}"></div>
+            </div>
+            <span class="w-10 text-right font-mono text-ink">${pct}%</span>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function stepAndDrawGravity() {
+      resizeGravityCanvas();
+      const w = gCanvas.clientWidth || 640;
+      const h = gCanvas.clientHeight || 400;
+
+      gCtx.clearRect(0, 0, w, h);
+
+      // 脉冲波纹环
+      if (gravityState.pulseTimer > 0) {
+        gravityState.pulseTimer--;
+        const progress = 1 - gravityState.pulseTimer / 75;
+        gCtx.save();
+        gCtx.strokeStyle = `rgba(111, 142, 166, ${(1 - progress) * 0.55})`;
+        gCtx.lineWidth = 2;
+        gCtx.beginPath();
+        gCtx.arc(w * 0.5, h * 0.5, progress * Math.hypot(w, h) * 0.55, 0, Math.PI * 2);
+        gCtx.stroke();
+        gCtx.restore();
+      }
+
+      const ampWeights = gravityState.nodes.map(n => Math.pow(n.weight, gravityState.algoAmp));
+      const sumAmp = ampWeights.reduce((a, b) => a + b, 0) || 1;
+      const shares = ampWeights.map(val => val / sumAmp);
+      const jitterMag = (gravityState.noiseLevel / 100) * 0.55;
+
+      // 物理更新粒子
+      const pts = gravityState.particles;
+      for (let i = 0; i < pts.length; i++) {
+        const p = pts[i];
+        const target = gravityState.nodes[p.aff % gravityState.nodes.length];
+        const dx = target.x - p.x;
+        const dy = target.y - p.y;
+        const dist = Math.hypot(dx, dy) || 1;
+
+        const pullStrength = (0.015 + shares[p.aff % shares.length] * 0.14) * (p.dissent ? 0.65 : 1.0);
+        p.vx += (dx / dist) * pullStrength + (Math.random() - 0.5) * jitterMag;
+        p.vy += (dy / dist) * pullStrength + (Math.random() - 0.5) * jitterMag;
+
+        // 轻微轨道切向运动避免完全死寂叠成一团
+        const orbitFactor = dist < 48 ? 0.08 : 0.015;
+        p.vx += (-dy / dist) * orbitFactor;
+        p.vy += (dx / dist) * orbitFactor;
+
+        // 阻尼与限速
+        p.vx *= 0.94;
+        p.vy *= 0.94;
+        const speed = Math.hypot(p.vx, p.vy);
+        const maxSpeed = 6.5;
+        if (speed > maxSpeed) {
+          p.vx = (p.vx / speed) * maxSpeed;
+          p.vy = (p.vy / speed) * maxSpeed;
+        }
+
+        p.x += p.vx;
+        p.y += p.vy;
+
+        // 边界反弹
+        if (p.x < 6) { p.x = 6; p.vx = Math.abs(p.vx) * 0.8; }
+        if (p.x > w - 6) { p.x = w - 6; p.vx = -Math.abs(p.vx) * 0.8; }
+        if (p.y < 6) { p.y = 6; p.vy = Math.abs(p.vy) * 0.8; }
+        if (p.y > h - 6) { p.y = h - 6; p.vy = -Math.abs(p.vy) * 0.8; }
+
+        // 异议粒子与高权重主流节点近距离碰撞时部分被卷入
+        if (p.dissent && dist < target.r + 10 && shares[p.aff % shares.length] > 0.34 && Math.random() < 0.025) {
+          p.dissent = false;
+          p.r = 2.2;
+        }
+
+        gCtx.beginPath();
+        gCtx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        gCtx.fillStyle = p.dissent ? '#b8756a' : target.color;
+        gCtx.globalAlpha = p.dissent ? 0.92 : 0.68;
+        gCtx.fill();
+      }
+      gCtx.globalAlpha = 1;
+
+      // 绘制 4 个可拖拽引力节点
+      gravityState.nodes.forEach((n, idx) => {
+        const radius = 14 + (n.weight / 100) * 14 + shares[idx] * 8;
+        n.r = radius;
+
+        const grad = gCtx.createRadialGradient(n.x, n.y, 2, n.x, n.y, radius * 2.2);
+        grad.addColorStop(0, `${n.color}55`);
+        grad.addColorStop(1, 'transparent');
+        gCtx.fillStyle = grad;
+        gCtx.beginPath();
+        gCtx.arc(n.x, n.y, radius * 2.2, 0, Math.PI * 2);
+        gCtx.fill();
+
+        gCtx.beginPath();
+        gCtx.arc(n.x, n.y, radius, 0, Math.PI * 2);
+        gCtx.fillStyle = '#fbf8f3';
+        gCtx.fill();
+        gCtx.lineWidth = gravityState.draggingNodeId === n.id ? 3 : 2;
+        gCtx.strokeStyle = n.color;
+        gCtx.stroke();
+
+        // 中心光核
+        gCtx.beginPath();
+        gCtx.arc(n.x, n.y, 4.5, 0, Math.PI * 2);
+        gCtx.fillStyle = n.color;
+        gCtx.fill();
+
+        // 标签
+        gCtx.font = '600 11px "PingFang SC", "Inter", sans-serif';
+        gCtx.textAlign = 'center';
+        const labelY = n.y + radius + 15 > h - 8 ? n.y - radius - 8 : n.y + radius + 15;
+        gCtx.fillStyle = '#4a423a';
+        gCtx.fillText(`${n.name} (${Math.round(shares[idx] * 100)}%)`, n.x, labelY);
+      });
+
+      requestAnimationFrame(stepAndDrawGravity);
+    }
+
+    // =========================================================================
+    // 2. 框定标题拼装台与四维棱镜（框定理论）
+    // =========================================================================
+    const FRAME_TYPES = [
+      { key: 'victim', label: '受害者悲情', color: '#b8756a', badgeClass: 'bg-rosePulse/15 text-rosePulse border-rosePulse/35' },
+      { key: 'conflict', label: '冲突对立', color: '#9583a8', badgeClass: 'bg-violetField/15 text-violetField border-violetField/35' },
+      { key: 'efficiency', label: '效率理性', color: '#6f8ea6', badgeClass: 'bg-cyanBeam/15 text-cyanBeam border-cyanBeam/35' },
+      { key: 'humor', label: '幽默解构', color: '#b08a4f', badgeClass: 'bg-amberFrame/15 text-amberFrame border-amberFrame/35' }
+    ];
+
+    const SLOT_DEFS = [
+      { index: 0, cat: 'fact', label: '槽位 1 · 事实锚点' },
+      { index: 1, cat: 'attribution', label: '槽位 2 · 归因立场' },
+      { index: 2, cat: 'emotion', label: '槽位 3 · 情绪词汇' },
+      { index: 3, cat: 'action', label: '槽位 4 · 行动指向' }
+    ];
+
+    const FRAMING_SCENARIOS = {
+      delivery_late: {
+        id: 'delivery_late',
+        title: '外卖配送超时28分钟',
+        rawFact: '某骑手在晚高峰因交通拥堵与分单积压，致使订单超时 28 分钟送达。',
+        bank: {
+          fact: [
+            { text: '晚高峰超时28分钟', frame: 'efficiency', focus: '配送时效偏差' },
+            { text: '雨夜堵车卡在路上28分钟', frame: 'victim', focus: '劳动者恶劣处境' },
+            { text: '平台算法与骑手路线冲突28分钟', frame: 'conflict', focus: '系统与个体矛盾' },
+            { text: '热饭变“温感盲盒”晚到28分钟', frame: 'humor', focus: '晚点荒诞体验' }
+          ],
+          attribution: [
+            { text: '归咎于算法派单与规则压榨', frame: 'conflict', focus: '平台机制失衡' },
+            { text: '源于高峰时段客观路况与天气', frame: 'efficiency', focus: '交通与调度变量' },
+            { text: '折射一线跑单人的艰难处境', frame: 'victim', focus: '弱势群体承受成本' },
+            { text: '全靠“胃袋抗冻能力”硬扛', frame: 'humor', focus: '日常玩笑化归因' }
+          ],
+          emotion: [
+            { text: '让人心酸又揪心', frame: 'victim', focus: '同情与怜悯' },
+            { text: '火药味十足、谁也不服谁', frame: 'conflict', focus: '阵营对抗情绪' },
+            { text: '冷静复盘数据与节点', frame: 'efficiency', focus: '克制分析语调' },
+            { text: '绷不住笑出声的整活感', frame: 'humor', focus: '轻松自嘲情绪' }
+          ],
+          action: [
+            { text: '呼吁保障骑手权益与合理容错', frame: 'victim', focus: '劳动保护倡议' },
+            { text: '要求平台与商户正面交锋整改', frame: 'conflict', focus: '问责与施压' },
+            { text: '建议优化动态 ETA 与分单模型', frame: 'efficiency', focus: '流程调优方案' },
+            { text: '顺手把晚饭当夜宵算了', frame: 'humor', focus: '顺势化解方案' }
+          ]
+        },
+        entman: {
+          victim: {
+            define: '一线配送员在高压与拥堵中承受超时压力与损失。',
+            diagnose: '晚高峰路况叠加刚性时效考核，使个体处于被动承压位。',
+            judge: '强调对奔波者的共情，反对把代价简单推给弱势劳动者。',
+            remedy: '建立恶劣天气与高峰时段的弹性免责与关怀机制。'
+          },
+          conflict: {
+            define: '围绕“超时责任归属”形成平台、商家、骑手与用户的多方摩擦。',
+            diagnose: '各方诉求与考核规则缺乏对齐，矛盾在评论区被放大。',
+            judge: '凸显立场对立，促使公众站队并追问谁该为超时买单。',
+            remedy: '公开规则边界并推动多方博弈下的透明协商。'
+          },
+          efficiency: {
+            define: '配送履约时间偏离预期（+28分钟）的系统效率波动。',
+            diagnose: '高峰流量峰值、路网拥堵与路径规划参数存在时滞。',
+            judge: '以客观指标与流程顺畅度为标尺，避免情绪化定性。',
+            remedy: '升级实时路况权重、分段预计送达时间与补救赔付流程。'
+          },
+          humor: {
+            define: '饭点变“等饭大冒险”的日常小插曲。',
+            diagnose: '生活节奏被意外打乱，用段子消解等待焦虑。',
+            judge: '弱化严厉指责，以戏谑视角看待生活意外。',
+            remedy: '自带幽默滤镜接住小状况，转头安排替代方案。'
+          }
+        },
+        comments: {
+          victim: [
+            { user: '晚风微凉', role: '普通用户', text: '看完真挺心酸的，下雨天堵车骑手也急，以后超时真别轻易给差评。', likes: 164 },
+            { user: '城市观察员', role: '专栏读者', text: '标题把“苦”立住了，大家讨论焦点立刻从“我饿了”转向“谁在承压”。', likes: 89 }
+          ],
+          conflict: [
+            { user: '规则显微镜', role: '评论区常客', text: '这下评论区又要吵成两派了，一边骂平台抠门，一边说用户太娇气。', likes: 210 },
+            { user: '反杠精联盟', role: '路人', text: '框定一上“对立”味儿，大家就顾不上算清到底哪一步卡住了。', likes: 73 }
+          ],
+          efficiency: [
+            { user: '流程控', role: '产品经理', text: '28分钟超时的核心其实是 ETA 预估失真和补救机制滞后。', likes: 118 },
+            { user: '理性吃瓜', role: '上班族', text: '这么写挺冷静的，能把问题拆成可改进的环节而不是纯情绪宣泄。', likes: 64 }
+          ],
+          humor: [
+            { user: '干饭魂不灭', role: '打工人', text: '“胃袋抗冻能力”笑死，本来还气鼓鼓的，看完突然想笑。', likes: 245 },
+            { user: '段子手本手', role: '网友', text: '幽默感能降温，但真饿的时候还是得看能不能退券哈哈。', likes: 52 }
+          ]
+        }
+      },
+
+      group_slacker: {
+        id: 'group_slacker',
+        title: '期末小组作业有人摆烂',
+        rawFact: '某课程小组临近截止日前 48 小时，一名组员仍未完成其认领的调研与排版部分。',
+        bank: {
+          fact: [
+            { text: '截止前48小时仍缺漏部分内容', frame: 'efficiency', focus: '项目进度滞后' },
+            { text: '熬夜队友独自扛下全部尾声48小时', frame: 'victim', focus: '尽责成员付出' },
+            { text: '小组分工失灵引爆内耗48小时', frame: 'conflict', focus: '协作关系破裂' },
+            { text: 'DDL前夜上演“失踪人口”大戏48小时', frame: 'humor', focus: '小组作业名场面' }
+          ],
+          attribution: [
+            { text: '源于搭便车心理与责任边界模糊', frame: 'conflict', focus: '搭便车与权责不清' },
+            { text: '归因于缺乏里程碑拆解与同步机制', frame: 'efficiency', focus: '项目管理机制缺失' },
+            { text: '导致认真同学被迫替人兜底熬夜', frame: 'victim', focus: '付出与回报失衡' },
+            { text: '纯属“DDL才是第一生产力”老戏码', frame: 'humor', focus: '校园经典梗归因' }
+          ],
+          emotion: [
+            { text: '委屈到想在图书馆崩溃', frame: 'victim', focus: '委屈与疲惫' },
+            { text: '群里气氛剑拔弩张、一触即发', frame: 'conflict', focus: '愤怒与对抗' },
+            { text: '冷静盘点任务清单与工时', frame: 'efficiency', focus: '务实克制' },
+            { text: '笑着流泪的赛博同学情', frame: 'humor', focus: '调侃释压' }
+          ],
+          action: [
+            { text: '倡议留存沟通记录并保护认真组员', frame: 'victim', focus: '止损与自我保护' },
+            { text: '主张当面摊牌划清贡献度', frame: 'conflict', focus: '强硬交涉与切割' },
+            { text: '建议建立阶段节点与留痕机制', frame: 'efficiency', focus: '流程规范化' },
+            { text: '先喝杯冰美式再把 PPT 救回来', frame: 'humor', focus: '先稳住心态再行动' }
+          ]
+        },
+        entman: {
+          victim: {
+            define: '认真投入的组员在截止前被迫承担额外工作量与时间透支。',
+            diagnose: '部分成员缺位使责任向积极者倾斜，造成付出不均。',
+            judge: '肯定按时履约者的付出，反对“老实人吃亏”的分配结果。',
+            remedy: '明确贡献说明、保留进度凭证，避免单方面无底线兜底。'
+          },
+          conflict: {
+            define: '小组内部围绕“谁在划水、谁在背锅”爆发激烈摩擦。',
+            diagnose: '预期落差与沟通失灵升级为情绪对立与互不信任。',
+            judge: '将事件塑造成阵营冲突，放大指责与对立情绪。',
+            remedy: '设定明确沟通规则与责任边界，必要时向任课教师说明情况。'
+          },
+          efficiency: {
+            define: '小组作业在 T-48h 出现关键模块未交付的交付风险。',
+            diagnose: '前期缺乏中间检查点与风险预警，导致尾声集中爆发。',
+            judge: '聚焦协作效率与交付质量，强调可落地的补救路径。',
+            remedy: '拆分最小可行版本、设立 12 小时检查点并同步版本记录。'
+          },
+          humor: {
+            define: '期末周常见的“小组作业奇遇记”。',
+            diagnose: '用戏谑语言缓解截止日期临近的集体紧绷感。',
+            judge: '以轻松口吻调侃普遍现象，降低冲突烈度。',
+            remedy: '调侃归调侃，仍需快速锁定最终提交版本。'
+          }
+        },
+        comments: {
+          victim: [
+            { user: '早八学霸猫', role: '大三学生', text: '太懂那种自己熬夜改稿、别人却像没事人一样的委屈了。', likes: 192 },
+            { user: '边界感练习生', role: '研究生', text: '这种框定特别容易引起共鸣，因为很多人都有“替人兜底”的经历。', likes: 77 }
+          ],
+          conflict: [
+            { user: '吃瓜前排', role: '围观同学', text: '一提“摊牌”和“划水”，评论区立马开始晒自己遇到的奇葩队友。', likes: 151 },
+            { user: '冷静旁观', role: '助教视角', text: '光吵架解决不了交稿，关键还是得把分工和证据理清楚。', likes: 68 }
+          ],
+          efficiency: [
+            { user: '甘特图爱好者', role: '项目助理', text: '说实话，提前定好阶段截止线比临阵发火管用得多。', likes: 103 },
+            { user: '效率工具控', role: '学生', text: '这个角度挺实用，能直接套用到下一次小组作业里。', likes: 49 }
+          ],
+          humor: [
+            { user: 'DDL战士', role: '本科生', text: '“赛博同学情”精准打击期末周现状，先笑再改稿！', likes: 228 },
+            { user: '冰美式续命', role: '大四生', text: '幽默能缓一口气，但别真把交稿时间笑没了。', likes: 61 }
+          ]
+        }
+      },
+
+      gym_owner_change: {
+        id: 'gym_owner_change',
+        title: '健身卡店突然换老板',
+        rawFact: '某连锁健身门店在未提前大规模通知会员的情况下变更经营主体，部分私教课排期调整。',
+        bank: {
+          fact: [
+            { text: '门店悄然更换经营方并调整课程', frame: 'efficiency', focus: '经营主体与排期变更' },
+            { text: '数百张年卡会员面临权益悬空风险', frame: 'victim', focus: '预付费消费者权益' },
+            { text: '新旧资方与会员诉求陷入僵局', frame: 'conflict', focus: '权责转移争议' },
+            { text: '健身卡秒变“悬疑盲盒卡”', frame: 'humor', focus: '办卡经历调侃' }
+          ],
+          attribution: [
+            { text: '源于预付卡权责交接不清与告知滞后', frame: 'conflict', focus: '交接权责不清晰' },
+            { text: '与门店成本结构与运营重组有关', frame: 'efficiency', focus: '商业运营与成本调整' },
+            { text: '让提前掏钱办卡的会员承担不确定性', frame: 'victim', focus: '消费者处于信息弱势' },
+            { text: '完美复刻“卡还在，人没了”经典剧本', frame: 'humor', focus: '办卡梗文化' }
+          ],
+          emotion: [
+            { text: '焦虑不安、生怕血汗钱打水漂', frame: 'victim', focus: '担忧与受损感' },
+            { text: '维权声浪高涨、双方各执一词', frame: 'conflict', focus: '对抗与维权情绪' },
+            { text: '冷静核对合同条款与债权归属', frame: 'efficiency', focus: '理性核查语调' },
+            { text: '苦中作乐调侃“练的是心跳”', frame: 'humor', focus: '自嘲解压' }
+          ],
+          action: [
+            { text: '提醒会员留存凭证并依法维护权益', frame: 'victim', focus: '维权与凭证留存' },
+            { text: '推动公开交接协议并明确责任主体', frame: 'conflict', focus: '追责与透明披露' },
+            { text: '梳理转课、顺延或退费的核销规则', frame: 'efficiency', focus: '规则与方案落地' },
+            { text: '先去深蹲冷静一下再看公告', frame: 'humor', focus: '情绪缓冲小动作' }
+          ]
+        },
+        entman: {
+          victim: {
+            define: '预付费办卡会员在经营变更中面临服务缩水或履约不确定。',
+            diagnose: '信息不对称使消费者在变更初期难以掌握真实履约保障。',
+            judge: '保护消费者合法权益与合理预期，反对单方面模糊处理。',
+            remedy: '保存缴费与课程记录，要求明确承接主体与履约方案。'
+          },
+          conflict: {
+            define: '新旧经营者权责划分与会员诉求之间产生公开摩擦。',
+            diagnose: '交接条款与沟通机制缺位，导致各方立场针锋相对。',
+            judge: '突出利益与立场冲突，促使舆论追问责任边界。',
+            remedy: '厘清合同与债权债务承继关系，建立公开沟通渠道。'
+          },
+          efficiency: {
+            define: '门店在经营权更替阶段出现服务衔接与排期调整波动。',
+            diagnose: '过渡期排期、系统与人员衔接未完全同步。',
+            judge: '着眼于履约连续性与方案可操作性，避免泛化情绪。',
+            remedy: '制定清晰的过渡期课表、顺延规则与客服核对指引。'
+          },
+          humor: {
+            define: '办卡后遭遇门店易主的常见生活段子。',
+            diagnose: '用调侃方式宣泄对预付模式的无奈与警惕。',
+            judge: '以轻松戏谑削弱沉重感，保持阅读趣味。',
+            remedy: '笑过之后仍需理性核对自身卡内权益与凭证。'
+          }
+        },
+        comments: {
+          victim: [
+            { user: '办卡踩坑人', role: '健身会员', text: '最怕突然换老板，卡里还有几十节课呢，心里确实发慌。', likes: 185 },
+            { user: '消保小雷达', role: '读者', text: '把会员的担忧写出来了，留好合同和付款记录真的很关键。', likes: 94 }
+          ],
+          conflict: [
+            { user: '商业观察笔记', role: '评论区用户', text: '换老板最容易吵起来的往往不是涨价，而是“到底谁负责”。', likes: 132 },
+            { user: '法律常识君', role: '网友', text: '别光情绪对喷，看清楚变更公告和实际承接方更重要。', likes: 81 }
+          ],
+          efficiency: [
+            { user: '运营老狗', role: '从业者', text: '过渡期排期乱套很常见，关键看后续有没有给出明确方案。', likes: 96 },
+            { user: '理性消费者', role: '会员', text: '这种梳理挺清楚，先看清规则再决定怎么沟通。', likes: 54 }
+          ],
+          humor: [
+            { user: '铁馆摸鱼王', role: '健身爱好者', text: '“练的是心跳”笑死，办卡就像开盲盒，刺激！', likes: 204 },
+            { user: '深蹲选手', role: '网友', text: '段子归段子，明天还得去前台问清楚课怎么算。', likes: 47 }
+          ]
+        }
+      }
+    };
+
+    const assemblerState = {
+      scenarioId: 'delivery_late',
+      activeSlot: 0,
+      slots: [null, null, null, null] // 每项存 { text, frame, focus }
+    };
+
+    function renderScenarioTabs() {
+      const wrap = document.getElementById('scenario-tabs');
+      wrap.innerHTML = Object.values(FRAMING_SCENARIOS).map(sc => {
+        const active = sc.id === assemblerState.scenarioId;
+        return `
+          <button
+            type="button"
+            onclick="selectScenario('${sc.id}')"
+            class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold border transition chip-btn ${
+              active
+                ? 'bg-amberFrame/20 text-amberFrame border-amberFrame/50 shadow-sm'
+                : 'bg-[#2e2a26]/5 text-muted hover:text-ink border-line'
+            }"
+          >
+            ${sc.title}
+          </button>
+        `;
+      }).join('');
+    }
+
+    function selectScenario(id) {
+      assemblerState.scenarioId = id;
+      assemblerState.activeSlot = 0;
+      SoundFX.snap();
+      renderScenarioTabs();
+      randomizeAssembler(false);
+    }
+
+    function clearSlots() {
+      assemblerState.slots = [null, null, null, null];
+      assemblerState.activeSlot = 0;
+      SoundFX.tap();
+      renderAssemblerUI();
+    }
+
+    function clearSingleSlot(idx, e) {
+      if (e) e.stopPropagation();
+      assemblerState.slots[idx] = null;
+      assemblerState.activeSlot = idx;
+      SoundFX.tap();
+      renderAssemblerUI();
+    }
+
+    function randomizeAssembler(playSound = true) {
+      if (playSound) SoundFX.snap();
+      const sc = FRAMING_SCENARIOS[assemblerState.scenarioId];
+      // 偏向随机挑一种主框定风格拼装，也可混合
+      const preferredFrame = FRAME_TYPES[Math.floor(Math.random() * FRAME_TYPES.length)].key;
+      assemblerState.slots = SLOT_DEFS.map(def => {
+        const list = sc.bank[def.cat];
+        const matched = list.filter(item => item.frame === preferredFrame);
+        const pool = matched.length && Math.random() < 0.72 ? matched : list;
+        const pick = pool[Math.floor(Math.random() * pool.length)];
+        return { ...pick };
+      });
+      renderAssemblerUI();
+    }
+
+    function assignChipToSlot(cat, chipIdx, targetSlotIdx = null) {
+      const sc = FRAMING_SCENARIOS[assemblerState.scenarioId];
+      const item = sc.bank[cat][chipIdx];
+      if (!item) return;
+
+      const catToSlot = { fact: 0, attribution: 1, emotion: 2, action: 3 };
+      const slotIdx = typeof targetSlotIdx === 'number'
+        ? targetSlotIdx
+        : (SLOT_DEFS[assemblerState.activeSlot]?.cat === cat ? assemblerState.activeSlot : catToSlot[cat]);
+
+      assemblerState.slots[slotIdx] = { ...item };
+      unlockAchievement('headline');
+      // 自动跳到下一个空槽位或下一槽位
+      const nextEmpty = assemblerState.slots.findIndex((s, i) => i > slotIdx && !s);
+      assemblerState.activeSlot = nextEmpty !== -1 ? nextEmpty : (slotIdx + 1) % 4;
+      SoundFX.snap();
+      renderAssemblerUI();
+    }
+
+    function renderAssemblerUI() {
+      const sc = FRAMING_SCENARIOS[assemblerState.scenarioId];
+      document.getElementById('raw-fact-text').textContent = sc.rawFact;
+
+      // 渲染 4 个槽位
+      const slotsEl = document.getElementById('headline-slots');
+      slotsEl.innerHTML = SLOT_DEFS.map(def => {
+        const val = assemblerState.slots[def.index];
+        const isSelected = assemblerState.activeSlot === def.index;
+        const frameMeta = val ? FRAME_TYPES.find(f => f.key === val.frame) : null;
+
+        return `
+          <div
+            data-slot-index="${def.index}"
+            data-accept-cat="${def.cat}"
+            onclick="setActiveSlot(${def.index})"
+            class="slot-dropzone p-3 rounded-xl border transition cursor-pointer flex flex-col justify-between min-h-[78px] ${
+              isSelected
+                ? 'bg-cyanBeam/10 border-cyanBeam'
+                : 'bg-void/70 border-line hover:border-[#2e2a26]/25'
+            }"
+          >
+            <div class="flex items-center justify-between gap-2 text-[11px] font-mono">
+              <span class="${isSelected ? 'text-cyanBeam font-bold' : 'text-muted'}">${def.label}</span>
+              ${
+                val
+                  ? `<button type="button" onclick="clearSingleSlot(${def.index}, event)" class="text-muted hover:text-rosePulse" title="移除词块">✕</button>`
+                  : `<span class="text-muted/60">点击或拖入</span>`
+              }
+            </div>
+            <div class="mt-1.5 text-xs font-bold text-ink leading-snug flex items-center justify-between gap-2">
+              <span>${val ? val.text : '<span class="text-muted font-normal italic">待填入词块…</span>'}</span>
+              ${
+                frameMeta
+                  ? `<span class="w-2 h-2 rounded-full shrink-0" style="background:${frameMeta.color}" title="${frameMeta.label}"></span>`
+                  : ''
+              }
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      // 绑定拖放事件到槽位
+      slotsEl.querySelectorAll('.slot-dropzone').forEach(el => {
+        el.addEventListener('dragover', (e) => {
+          e.preventDefault();
+          el.classList.add('drag-over');
+        });
+        el.addEventListener('dragleave', () => {
+          el.classList.remove('drag-over');
+        });
+        el.addEventListener('drop', (e) => {
+          e.preventDefault();
+          el.classList.remove('drag-over');
+          const slotIdx = Number(el.getAttribute('data-slot-index'));
+          try {
+            const payload = JSON.parse(e.dataTransfer.getData('text/plain'));
+            if (payload && payload.cat && typeof payload.chipIdx === 'number') {
+              assignChipToSlot(payload.cat, payload.chipIdx, slotIdx);
+            }
+          } catch (_) {}
+        });
+      });
+
+      document.getElementById('active-slot-hint').textContent =
+        `当前焦点：${SLOT_DEFS[assemblerState.activeSlot].label}`;
+
+      // 合成标题
+      const parts = assemblerState.slots.map(s => s && s.text).filter(Boolean);
+      const headlineEl = document.getElementById('assembled-headline');
+      if (parts.length === 0) {
+        headlineEl.innerHTML = `<span class="text-muted text-sm font-normal">请从下方词块库点选或拖拽词块，拼出你的框定标题…</span>`;
+      } else if (parts.length === 1) {
+        headlineEl.textContent = parts[0];
+      } else {
+        const lead = parts.slice(0, -1).join('，');
+        const tail = parts[parts.length - 1];
+        headlineEl.textContent = `${lead}——${tail}`;
+      }
+
+      // 渲染四类词块库
+      const bankEl = document.getElementById('word-bank');
+      bankEl.innerHTML = SLOT_DEFS.map(def => {
+        const chips = sc.bank[def.cat];
+        return `
+          <div class="space-y-2">
+            <div class="text-xs font-mono text-muted">${def.label}</div>
+            <div class="flex flex-wrap gap-2">
+              ${chips.map((c, cIdx) => {
+                const fMeta = FRAME_TYPES.find(f => f.key === c.frame);
+                return `
+                  <button
+                    type="button"
+                    draggable="true"
+                    ondragstart="onChipDragStart(event, '${def.cat}', ${cIdx})"
+                    onclick="assignChipToSlot('${def.cat}', ${cIdx})"
+                    class="chip-btn px-3 py-1.5 rounded-xl text-xs font-medium bg-[#2e2a26]/5 hover:bg-[#2e2a26]/10 text-ink border border-line flex items-center gap-1.5"
+                  >
+                    <span class="w-1.5 h-1.5 rounded-full shrink-0" style="background:${fMeta.color}"></span>
+                    <span>${c.text}</span>
+                  </button>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      updateFramingDiagnosis(sc);
+    }
+
+    function setActiveSlot(idx) {
+      assemblerState.activeSlot = idx;
+      SoundFX.tap();
+      renderAssemblerUI();
+    }
+
+    function onChipDragStart(e, cat, chipIdx) {
+      e.dataTransfer.setData('text/plain', JSON.stringify({ cat, chipIdx }));
+      e.dataTransfer.effectAllowed = 'copy';
+    }
+
+    function updateFramingDiagnosis(sc) {
+      const counts = { victim: 0, conflict: 0, efficiency: 0, humor: 0 };
+      const filled = assemblerState.slots.filter(Boolean);
+      filled.forEach(item => {
+        if (counts[item.frame] !== undefined) counts[item.frame] += 1;
+      });
+
+      const total = filled.length || 1;
+      let dominantKey = 'efficiency';
+      let maxCnt = -1;
+      FRAME_TYPES.forEach(ft => {
+        if (counts[ft.key] > maxCnt) {
+          maxCnt = counts[ft.key];
+          dominantKey = ft.key;
+        }
+      });
+
+      const domMeta = FRAME_TYPES.find(f => f.key === dominantKey);
+      const badge = document.getElementById('frame-bias-badge');
+      badge.textContent = filled.length ? `${domMeta.label}主导` : '待拼装词块';
+      badge.className = `px-2.5 py-1 rounded-full text-xs font-bold font-mono border ${domMeta.badgeClass}`;
+
+      document.getElementById('frame-scores').innerHTML = FRAME_TYPES.map(ft => {
+        const pct = filled.length ? Math.round((counts[ft.key] / total) * 100) : 0;
+        return `
+          <div class="flex items-center gap-2.5 text-xs">
+            <span class="w-20 text-muted font-mono">${ft.label}</span>
+            <div class="flex-1 h-2 rounded-full bg-[#2e2a26]/10 overflow-hidden">
+              <div class="h-full transition-all duration-300" style="width:${pct}%; background:${ft.color}"></div>
+            </div>
+            <span class="w-10 text-right font-mono text-ink">${pct}%</span>
+          </div>
+        `;
+      }).join('');
+
+      const ent = sc.entman[dominantKey];
+      document.getElementById('entman-define').textContent = ent.define;
+      document.getElementById('entman-diagnose').textContent = ent.diagnose;
+      document.getElementById('entman-judge').textContent = ent.judge;
+      document.getElementById('entman-remedy').textContent = ent.remedy;
+
+      document.getElementById('comment-mood-tag').textContent = `框定视角：${domMeta.label}`;
+      const comments = sc.comments[dominantKey] || [];
+      document.getElementById('simulated-comments').innerHTML = comments.map(cm => `
+        <div class="sub-card p-3 space-y-1">
+          <div class="flex items-center justify-between text-[11px] font-mono">
+            <span class="text-ink font-bold">${cm.user} <span class="text-muted font-normal">· ${cm.role}</span></span>
+            <span class="text-cyanBeam">▲ ${cm.likes + filled.length * 7}</span>
+          </div>
+          <p class="text-xs text-muted leading-relaxed">${cm.text}</p>
+        </div>
+      `).join('');
+    }
+
+    // =========================================================================
+    // 3. 三回合舆论拉锯战小游戏
+    // =========================================================================
+    const AGENDA_WEIGHTS = [
+      { id: 'heavy', label: '高频热搜轰炸', desc: '全站推流+多屏联动，声量猛但易引发疲劳或反噬', power: 22, risk: 6 },
+      { id: 'steady', label: '稳健主榜聚焦', desc: '适度曝光+深度解说，兼顾触达率与可信度', power: 16, risk: 2 },
+      { id: 'targeted', label: '精准圈层深耕', desc: '聚焦当事群体与理性讨论区，稳扎稳打积累认同', power: 13, risk: 0 }
+    ];
+
+    const FRAMING_ANGLES = [
+      { id: 'care', label: '共情与权益框定', desc: '突出真实处境与合理诉求，争取中间受众同情', bonus: 7 },
+      { id: 'system', label: '机制与透明框定', desc: '拆解规则与流程成因，引导理性追问与改进', bonus: 8 },
+      { id: 'humor_bridge', label: '幽默破冰框定', desc: '用轻松语调化解火药味，降低对立防御心', bonus: 5 }
+    ];
+
+    const TUG_ROUNDS = [
+      {
+        round: 1,
+        phase: '第一回合 · 热搜刚冒头',
+        title: '食堂推出“减油减盐营养餐”却取消两款平价老菜',
+        brief: '午饭时段，部分同学在社交平台晒出新菜单照片，争议迅速升温。',
+        rivalMove: '对手推起“食堂摆烂涨价、拿健康当借口”的强对立热搜，试图把舆论推向情绪爆发。',
+        favoredAngle: 'system'
+      },
+      {
+        round: 2,
+        phase: '第二回合 · 评论区站队分化',
+        title: '后勤部放出食材采购清单，但部分同学仍质疑分量缩水',
+        brief: '单一晒单未能平息全部质疑，饭点排队与口味讨论交织在一起。',
+        rivalMove: '对手剪辑极端片段渲染“学生只能吃草”，抢占受害者悲情叙事高地。',
+        favoredAngle: 'care'
+      },
+      {
+        round: 3,
+        phase: '第三回合 · 最终共识定调',
+        title: '食堂提出“保留经典窗口 + 营养餐试行反馈通道”',
+        brief: '事件进入收官阶段，舆论场即将沉淀为长期印象与后续行动。',
+        rivalMove: '对手嘲讽“做样子糊弄人”，试图把改革方案框定为公关作秀。',
+        favoredAngle: 'humor_bridge'
+      }
+    ];
+
+    const tugState = {
+      roundIdx: 0,
+      score: 0,
+      combo: 0,
+      playerShare: 50, // 0~100，>50 为玩家占优
+      selectedWeight: 'steady',
+      selectedAngle: 'system',
+      logs: [],
+      finished: false
+    };
+
+    function renderTugOptions() {
+      const wWrap = document.getElementById('agenda-weight-options');
+      wWrap.innerHTML = AGENDA_WEIGHTS.map(w => {
+        const active = tugState.selectedWeight === w.id;
+        return `
+          <button
+            type="button"
+            onclick="selectTugWeight('${w.id}')"
+            class="w-full text-left p-2.5 rounded-xl border transition chip-btn ${
+              active ? 'bg-cyanBeam/15 border-cyanBeam text-ink' : 'bg-void/70 border-line text-muted hover:text-ink'
+            }"
+          >
+            <div class="text-xs font-bold">${w.label}</div>
+            <div class="text-[11px] opacity-80 mt-0.5">${w.desc}</div>
+          </button>
+        `;
+      }).join('');
+
+      const aWrap = document.getElementById('framing-angle-options');
+      aWrap.innerHTML = FRAMING_ANGLES.map(a => {
+        const active = tugState.selectedAngle === a.id;
+        return `
+          <button
+            type="button"
+            onclick="selectTugAngle('${a.id}')"
+            class="w-full text-left p-2.5 rounded-xl border transition chip-btn ${
+              active ? 'bg-mintLogic/15 border-mintLogic text-ink' : 'bg-void/70 border-line text-muted hover:text-ink'
+            }"
+          >
+            <div class="text-xs font-bold">${a.label}</div>
+            <div class="text-[11px] opacity-80 mt-0.5">${a.desc}</div>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function selectTugWeight(id) {
+      tugState.selectedWeight = id;
+      SoundFX.tap();
+      renderTugOptions();
+    }
+
+    function selectTugAngle(id) {
+      tugState.selectedAngle = id;
+      SoundFX.tap();
+      renderTugOptions();
+    }
+
+    function renderTugStage() {
+      document.getElementById('game-score').textContent = tugState.score;
+      document.getElementById('game-combo').textContent = tugState.combo;
+
+      const pShare = Math.round(tugState.playerShare);
+      const rShare = 100 - pShare;
+      document.getElementById('player-power-label').textContent = `${pShare}%`;
+      document.getElementById('rival-power-label').textContent = `${rShare}%`;
+      document.getElementById('tug-player-bar').style.width = `${pShare}%`;
+
+      if (tugState.finished) {
+        unlockAchievement('champion');
+        document.getElementById('game-round-pill').textContent = 'FINISHED · 3 / 3';
+        document.getElementById('game-active-stage').classList.add('hidden');
+        document.getElementById('game-summary-card').classList.remove('hidden');
+
+        const titleEl = document.getElementById('summary-title');
+        const analysisEl = document.getElementById('summary-analysis');
+        document.getElementById('summary-final-score').textContent = tugState.score;
+
+        if (pShare >= 58) {
+          titleEl.textContent = '主导舆论场 · 议程与框定协同奏效';
+          analysisEl.textContent = '你不仅把关键信息推到了受众视野中，还选对了贴合当下的框定视角，有效化解了对手的情绪煽动，在三回合拉锯中占据明显优势。';
+        } else if (pShare >= 46) {
+          titleEl.textContent = '势均力敌 · 多元声音处于动态博弈';
+          analysisEl.textContent = '双方在关键回合互有攻防。议程设置决定了多少人看见，但框定视角决定了他们如何理解；灵活调整推送强度与叙事切口还能拿到更高分。';
+        } else {
+          titleEl.textContent = '陷入被动 · 叙事被对手框架牵着走';
+          analysisEl.textContent = '对手的强情绪框定一度抢占了讨论焦点。在真实传播中，光靠硬推流量而忽略受众关切与解释框架，很容易在拉锯中失分。';
+        }
+
+        document.getElementById('summary-log').innerHTML = tugState.logs.map(l => `
+          <div class="p-3 rounded-xl bg-panel border border-line space-y-1">
+            <div class="font-mono text-[11px] text-cyanBeam font-bold">第 ${l.round} 回合 · ${l.delta >= 0 ? `+${l.delta}%` : `${l.delta}%`}</div>
+            <div class="text-ink font-semibold">${l.weightLabel} + ${l.angleLabel}</div>
+            <div class="text-muted leading-relaxed">${l.note}</div>
+          </div>
+        `).join('');
+        return;
+      }
+
+      const cur = TUG_ROUNDS[tugState.roundIdx];
+      document.getElementById('game-round-pill').textContent = `ROUND ${cur.round} / 3`;
+      document.getElementById('round-phase-label').textContent = cur.phase;
+      document.getElementById('round-title').textContent = cur.title;
+      document.getElementById('round-brief').textContent = cur.brief;
+      document.getElementById('round-rival-move').textContent = cur.rivalMove;
+      document.getElementById('game-active-stage').classList.remove('hidden');
+      document.getElementById('game-summary-card').classList.add('hidden');
+      renderTugOptions();
+    }
+
+    function playTurn() {
+      if (tugState.finished) return;
+      const cur = TUG_ROUNDS[tugState.roundIdx];
+      const wObj = AGENDA_WEIGHTS.find(w => w.id === tugState.selectedWeight);
+      const aObj = FRAMING_ANGLES.find(a => a.id === tugState.selectedAngle);
+
+      const isMatched = cur.favoredAngle === aObj.id;
+      const rivalPressure = 13 + cur.roundIdx * 2;
+      const swing = (wObj.power + aObj.bonus + (isMatched ? 6 : 0)) - (rivalPressure + wObj.risk);
+
+      tugState.playerShare = Math.min(88, Math.max(12, tugState.playerShare + swing));
+
+      let turnPoints = 0;
+      let feedback = '';
+      if (swing >= 4) {
+        tugState.combo += 1;
+        turnPoints = 100 + tugState.combo * 25 + (isMatched ? 40 : 0);
+        tugState.score += turnPoints;
+        SoundFX.winTurn();
+        feedback = `稳住局势（${swing >= 0 ? '+' : ''}${swing}%）！“${aObj.label}”切中本轮痛点，获得 +${turnPoints} 分。`;
+      } else if (swing >= -2) {
+        tugState.combo = 0;
+        turnPoints = 50;
+        tugState.score += turnPoints;
+        SoundFX.tap();
+        feedback = `双方拉锯胶着（${swing >= 0 ? '+' : ''}${swing}%），获得 +${turnPoints} 分；下一轮可尝试更契合当前阶段的框定角度。`;
+      } else {
+        tugState.combo = 0;
+        turnPoints = 20;
+        tugState.score += turnPoints;
+        SoundFX.loseTurn();
+        feedback = `对手框架占了上风（${swing}%），高频推送若缺乏贴切框定容易被反制，获得 +${turnPoints} 分。`;
+      }
+
+      tugState.logs.push({
+        round: cur.round,
+        weightLabel: wObj.label,
+        angleLabel: aObj.label,
+        delta: swing,
+        note: feedback
+      });
+
+      document.getElementById('turn-feedback').textContent = feedback;
+
+      if (tugState.roundIdx < TUG_ROUNDS.length - 1) {
+        tugState.roundIdx += 1;
+      } else {
+        tugState.finished = true;
+      }
+      renderTugStage();
+    }
+
+    function restartTugGame() {
+      tugState.roundIdx = 0;
+      tugState.score = 0;
+      tugState.combo = 0;
+      tugState.playerShare = 50;
+      tugState.selectedWeight = 'steady';
+      tugState.selectedAngle = 'system';
+      tugState.logs = [];
+      tugState.finished = false;
+      document.getElementById('turn-feedback').textContent =
+        '挑选一组“议程权重 + 框定角度”后点击出招，观察对手的反制与拉锯变化。';
+      SoundFX.snap();
+      renderTugStage();
+    }
+
+    // =========================================================================
+    // 初始化全部模块
+    // =========================================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      renderAchievements();
+      buildGravityControls();
+      resizeGravityCanvas();
+      seedGravityParticles(220, 24);
+      updateGravityMetrics();
+      requestAnimationFrame(stepAndDrawGravity);
+
+      renderScenarioTabs();
+      randomizeAssembler(false);
+
+      renderTugStage();
+    });
+  </script>
+</body>
+</html>
